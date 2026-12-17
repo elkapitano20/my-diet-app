@@ -11,6 +11,10 @@ zapisuje to na dany dzień i liczy kcal, białko, tłuszcz i węglowodany.
 - Produkty są domyślnie surowe/suche. Ugotowane trzeba nazwać, np. „gotowany ryż”.
 - Nieznanego produktu aplikacja nie zgaduje: pyta, pozwala poszukać w Open Food Facts lub przepisać etykietę i zapamiętuje odpowiedź.
 
+## Cel kaloryczny
+Domyślny (menu, działa od dnia ustawienia) lub tylko na wybrany dzień (dotknij podsumowania). Podsumowanie pokazuje pasek
+zjedzone/cel i udział białka, tłuszczu i węglowodanów w kaloriach (4/9/4 kcal na gram).
+
 ## Kod
 - `core/` – parser wypowiedzi, dopasowanie odmienionych nazw, przeliczenia (czysty Kotlin, testy w `CoreTest`)
 - `assets/products.csv` – wbudowana baza produktów na 100 g; większość z USDA FoodData Central (numer źródła w ostatniej kolumnie), reszta to wartości typowe

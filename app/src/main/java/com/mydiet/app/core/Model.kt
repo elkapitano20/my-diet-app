@@ -5,6 +5,21 @@ data class Macros(val kcal: Double, val protein: Double, val fat: Double, val ca
     operator fun plus(o: Macros) = Macros(kcal + o.kcal, protein + o.protein, fat + o.fat, carbs + o.carbs)
     fun forGrams(grams: Double) = (grams / 100).let { Macros(kcal * it, protein * it, fat * it, carbs * it) }
 
+    /**
+     * Udział białka, tłuszczu i węglowodanów w kaloriach (4/9/4 kcal na gram), w pełnych procentach.
+     * Zawsze sumuje się do 100; null, gdy nie ma żadnych makroskładników.
+     */
+    fun energyShares(): List<Int>? {
+        val parts = listOf(4 * protein, 9 * fat, 4 * carbs)
+        val sum = parts.sum()
+        if (sum <= 0) return null
+        val exact = parts.map { it / sum * 100 }
+        val shares = exact.map { it.toInt() }.toMutableList()
+        val missing = 100 - shares.sum()
+        exact.indices.sortedByDescending { exact[it] - shares[it] }.take(missing).forEach { shares[it]++ }
+        return shares
+    }
+
     companion object { val ZERO = Macros(0.0, 0.0, 0.0, 0.0) }
 }
 

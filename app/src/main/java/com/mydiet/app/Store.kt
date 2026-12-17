@@ -11,7 +11,7 @@ import com.mydiet.app.core.Product
 import com.mydiet.app.core.ProductCsv
 
 /** Cały stan aplikacji, lokalnie w SQLite. Wpis trzyma kopię wartości, więc zmiana produktu nie zmienia historii. */
-class Store private constructor(private val context: Context) : SQLiteOpenHelper(context, "mydiet.db", null, 2) {
+class Store private constructor(private val context: Context) : SQLiteOpenHelper(context, "mydiet.db", null, 3) {
 
     val builtIn: List<Product> by lazy {
         ProductCsv.parse(context.assets.open("products.csv").bufferedReader().use { it.readText() })
@@ -23,10 +23,17 @@ class Store private constructor(private val context: Context) : SQLiteOpenHelper
         db.execSQL("CREATE INDEX entry_date ON entry(date)")
         db.execSQL("CREATE TABLE product(alias TEXT PRIMARY KEY, name TEXT NOT NULL, kcal REAL NOT NULL, " +
             "protein REAL NOT NULL, fat REAL NOT NULL, carbs REAL NOT NULL, measures TEXT NOT NULL)")
+        createGoals(db)
+    }
+
+    private fun createGoals(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE goal_default(since TEXT PRIMARY KEY, kcal REAL NOT NULL)")
+        db.execSQL("CREATE TABLE goal_day(date TEXT PRIMARY KEY, kcal REAL NOT NULL)")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE entry ADD COLUMN direct INTEGER NOT NULL DEFAULT 0")
+        if (oldVersion < 3) createGoals(db)
     }
 
     fun entries(date: String): List<Entry> =
@@ -54,6 +61,23 @@ class Store private constructor(private val context: Context) : SQLiteOpenHelper
     }
 
     fun delete(ids: List<Long>) = ids.forEach { writableDatabase.delete("entry", "id = ?", arrayOf("$it")) }
+
+    fun dayGoal(date: String): Double? = goal("SELECT kcal FROM goal_day WHERE date = ?", date)
+
+    /** Cel domyślny obowiązujący danego dnia; dni sprzed ustawienia pierwszego celu dostają ten pierwszy. */
+    fun defaultGoal(date: String): Double? =
+        goal("SELECT kcal FROM goal_default WHERE since <= ? ORDER BY since DESC LIMIT 1", date)
+            ?: goal("SELECT kcal FROM goal_default ORDER BY since LIMIT 1")
+
+    fun setDefaultGoal(since: String, kcal: Double) = putGoal("goal_default", "since", since, kcal)
+    fun setDayGoal(date: String, kcal: Double) = putGoal("goal_day", "date", date, kcal)
+    fun clearDayGoal(date: String) { writableDatabase.delete("goal_day", "date = ?", arrayOf(date)) }
+
+    private fun goal(sql: String, vararg args: String) = readableDatabase.rawQuery(sql, args).map { num("kcal") }.firstOrNull()
+    private fun putGoal(table: String, key: String, date: String, kcal: Double) {
+        writableDatabase.insertWithOnConflict(table, null, ContentValues().apply { put(key, date); put("kcal", kcal) },
+            SQLiteDatabase.CONFLICT_REPLACE)
+    }
 
     /** Produkty nauczone: alias to słowa, które padły przy dyktowaniu. */
     fun customProducts(): List<Product> =

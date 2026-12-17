@@ -5,6 +5,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -14,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -28,6 +30,7 @@ import java.io.IOException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToLong
 
 @Composable
 fun MyDietTheme(content: @Composable () -> Unit) {
@@ -63,6 +66,9 @@ fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var editing by remember { mutableStateOf<Entry?>(null) }
     var addingDirect by rememberSaveable { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
+    // null = zamknięte, true = domyślnie "tylko ten dzień"
+    var goalForDay by rememberSaveable { mutableStateOf<Boolean?>(if (model.shouldAskForGoal()) false else null) }
     var showProducts by rememberSaveable { mutableStateOf(false) }
 
     val notice = model.notice
@@ -81,7 +87,13 @@ fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit) {
                 actions = {
                     IconButton({ model.show(model.date.minusDays(1)) }) { Icon(painterResource(R.drawable.ic_prev), "Poprzedni dzień") }
                     IconButton({ model.show(model.date.plusDays(1)) }) { Icon(painterResource(R.drawable.ic_next), "Następny dzień") }
-                    IconButton({ showProducts = true }) { Icon(painterResource(R.drawable.ic_list), "Moje produkty") }
+                    Box {
+                        IconButton({ menuOpen = true }) { Icon(painterResource(R.drawable.ic_list), "Menu") }
+                        DropdownMenu(menuOpen, { menuOpen = false }) {
+                            DropdownMenuItem({ Text("Cel kaloryczny") }, { menuOpen = false; goalForDay = false })
+                            DropdownMenuItem({ Text("Zapamiętane produkty") }, { menuOpen = false; showProducts = true })
+                        }
+                    }
                 },
             )
         },
@@ -89,7 +101,7 @@ fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit) {
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp)) {
-            item { Summary(model.entries.fold(Macros.ZERO) { a, e -> a + e.total }) }
+            item { Summary(model.entries.fold(Macros.ZERO) { a, e -> a + e.total }, model.goal) { goalForDay = model.goal != null } }
             if (model.entries.isEmpty()) item {
                 Text(
                     "Nic tu jeszcze nie ma.\nNaciśnij mikrofon i powiedz np.\n„200 g ryżu i 150 g kurczaka”.",
@@ -115,24 +127,78 @@ fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit) {
         else EditDialog(e, onSave = { model.setGrams(e, it); editing = null },
             onDelete = { model.delete(listOf(e.id)); editing = null }, onDismiss = { editing = null })
     }
+    goalForDay?.let { forDay -> GoalDialog(model, forDay) { model.goalAsked(); goalForDay = null } }
     if (showProducts) ProductsDialog(model) { showProducts = false }
 }
 
 @Composable
-private fun Summary(sum: Macros) {
-    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge,
+private fun Summary(sum: Macros, goal: Goal?, onGoal: () -> Unit) {
+    Surface(onGoal, color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge,
         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Column(Modifier.padding(20.dp)) {
-            Text("${sum.kcal.whole()} kcal", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(12.dp))
+            Row {
+                Text(sum.kcal.whole(), Modifier.alignByBaseline(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
+                Text(if (goal == null) " kcal" else " / ${goal.kcal.whole()} kcal", Modifier.alignByBaseline(), style = MaterialTheme.typography.titleLarge)
+            }
+            Spacer(Modifier.height(8.dp))
+            if (goal == null) Text("Dotknij, aby ustawić cel kaloryczny", style = MaterialTheme.typography.bodyMedium)
+            else {
+                val left = goal.kcal.roundToLong() - sum.kcal.roundToLong()
+                LinearProgressIndicator(
+                    progress = { (sum.kcal / goal.kcal).toFloat().coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(10.dp),
+                    color = if (left < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surface,
+                    drawStopIndicator = {},
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(if (left < 0) "Ponad cel o ${-left} kcal" else "Zostało $left kcal", style = MaterialTheme.typography.bodyMedium)
+                    Text((if (goal.ownDay) "cel tego dnia · " else "") + "${(sum.kcal / goal.kcal * 100).whole()}%", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            val shares = sum.energyShares()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                for ((name, v) in listOf("Białko" to sum.protein, "Tłuszcz" to sum.fat, "Węglowodany" to sum.carbs)) Column {
-                    Text("${v.one()} g", style = MaterialTheme.typography.titleMedium)
-                    Text(name, style = MaterialTheme.typography.bodySmall)
+                listOf("Białko" to sum.protein, "Tłuszcz" to sum.fat, "Węglowodany" to sum.carbs).forEachIndexed { i, (name, v) ->
+                    Column {
+                        Text("${v.one()} g", style = MaterialTheme.typography.titleMedium)
+                        Text(name, style = MaterialTheme.typography.bodySmall)
+                        Text(shares?.let { "${it[i]}% kcal" } ?: "–", style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }
     }
+}
+
+/** Cel domyślny (od dziś) albo tylko dla oglądanego dnia. */
+@Composable
+private fun GoalDialog(model: DiaryViewModel, initialForDay: Boolean, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf(model.goal?.kcal?.one().orEmpty()) }
+    var forDay by rememberSaveable { mutableStateOf(initialForDay) }
+    val kcal = text.number()?.takeIf { it in 1.0..20_000.0 }
+    AlertDialog(
+        onDismiss,
+        title = { Text("Cel kaloryczny") },
+        text = {
+            Column {
+                NumberField(text, { text = it }, "kcal na dzień", Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                for ((value, name) in listOf(false to "Domyślny, od dziś na każdy dzień", true to "Tylko ten dzień: ${label(model.date)}"))
+                    Row(Modifier.fillMaxWidth().selectable(forDay == value, role = Role.RadioButton) { forDay = value }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(forDay == value, null)
+                        Text(name, Modifier.padding(start = 12.dp))
+                    }
+                if (model.goal?.ownDay == true) TextButton({ model.clearDayGoal(); onDismiss() }) { Text("Przywróć domyślny dla tego dnia") }
+            }
+        },
+        confirmButton = {
+            TextButton({ kcal?.let { if (forDay) model.setDayGoal(it) else model.setDefaultGoal(it) }; onDismiss() }, enabled = kcal != null) { Text("Zapisz") }
+        },
+        dismissButton = { TextButton(onDismiss) { Text("Anuluj") } },
+    )
 }
 
 @Composable

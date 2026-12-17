@@ -102,6 +102,13 @@ class CoreTest {
         assertEquals(650.0, e.total.kcal, 1e-9)
     }
 
+    @Test fun energyShares() {
+        assertEquals(listOf(25, 28, 47), Macros(0.0, 40.0, 20.0, 75.0).energyShares()) // 160 + 180 + 300
+        assertEquals(listOf(100, 0, 0), Macros(0.0, 10.0, 0.0, 0.0).energyShares())
+        assertEquals(100, Macros(0.0, 9.0, 4.0, 9.0).energyShares()!!.sum()) // trzy równe części
+        assertNull(Macros.ZERO.energyShares())
+    }
+
     @Test fun macrosScale() {
         val m = Macros(350.0, 7.0, 0.7, 78.0).forGrams(200.0) + Macros.ZERO
         assertEquals(700.0, m.kcal, 1e-9)

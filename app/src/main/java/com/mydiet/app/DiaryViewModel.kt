@@ -20,6 +20,9 @@ fun Double.whole() = roundToLong().toString()
 /** Pozycja, o którą trzeba dopytać; [date] to dzień, do którego trafi. */
 data class Question(val id: Long, val date: LocalDate, val spoken: String, val product: Product?, val grams: Double?)
 
+/** Cel kaloryczny oglądanego dnia; [ownDay]: ustawiony tylko dla tego dnia. */
+data class Goal(val kcal: Double, val ownDay: Boolean)
+
 data class Notice(val text: String, val undoIds: List<Long> = emptyList())
 
 class DiaryViewModel(app: Application) : AndroidViewModel(app) {
@@ -29,6 +32,7 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
     var entries: List<Entry> by mutableStateOf(emptyList()); private set
     var questions: List<Question> by mutableStateOf(emptyList()); private set
     var custom: List<Product> by mutableStateOf(store.customProducts()); private set
+    var goal: Goal? by mutableStateOf(null); private set
     var notice: Notice? by mutableStateOf(null)
 
     private var followsToday = true
@@ -113,6 +117,26 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(ids: List<Long>) { store.delete(ids); changed() }
     fun forget(product: Product) { product.aliases.forEach(store::forget); custom = store.customProducts() }
 
+    private val prefs = app.getSharedPreferences("ui", Application.MODE_PRIVATE)
+
+    /** O cel pytamy sami tylko raz, przy pierwszym uruchomieniu. */
+    fun shouldAskForGoal() = goal == null && !prefs.getBoolean("askedForGoal", false)
+    fun goalAsked() = prefs.edit().putBoolean("askedForGoal", true).apply()
+
+    /** Cel domyślny działa od dziś, więc nie zmienia minionych dni. */
+    fun setDefaultGoal(kcal: Double) {
+        store.setDefaultGoal(LocalDate.now().toString(), kcal)
+        if (!date.isBefore(LocalDate.now())) store.clearDayGoal(date.toString())
+        reload()
+    }
+
+    fun setDayGoal(kcal: Double) { store.setDayGoal(date.toString(), kcal); reload() }
+    fun clearDayGoal() { store.clearDayGoal(date.toString()); reload() }
+
     private fun changed() { reload(); TodayWidget.refresh(getApplication()) }
-    private fun reload() { entries = store.entries(date.toString()) }
+    private fun reload() {
+        val day = date.toString()
+        entries = store.entries(day)
+        goal = store.dayGoal(day)?.let { Goal(it, true) } ?: store.defaultGoal(day)?.let { Goal(it, false) }
+    }
 }
