@@ -1,0 +1,96 @@
+package com.mydiet.app
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import com.mydiet.app.core.Entry
+import com.mydiet.app.core.MealParser
+import com.mydiet.app.core.Product
+import com.mydiet.app.core.ProductMatcher
+import com.mydiet.app.core.Resolved
+import com.mydiet.app.core.resolve
+import java.time.LocalDate
+import kotlin.math.roundToLong
+
+fun Double.whole() = roundToLong().toString()
+
+/** Pozycja, o którą trzeba dopytać; [date] to dzień, do którego trafi. */
+data class Question(val id: Long, val date: LocalDate, val spoken: String, val product: Product?, val grams: Double?)
+
+data class Notice(val text: String, val undoIds: List<Long> = emptyList())
+
+class DiaryViewModel(app: Application) : AndroidViewModel(app) {
+    private val store = Store.get(app)
+
+    var date: LocalDate by mutableStateOf(LocalDate.now()); private set
+    var entries: List<Entry> by mutableStateOf(emptyList()); private set
+    var questions: List<Question> by mutableStateOf(emptyList()); private set
+    var custom: List<Product> by mutableStateOf(store.customProducts()); private set
+    var notice: Notice? by mutableStateOf(null)
+
+    private var followsToday = true
+    private var nextQuestion = 0L
+
+    init { reload() }
+
+    fun show(day: LocalDate) {
+        date = day
+        followsToday = day == LocalDate.now()
+        reload()
+    }
+
+    /** Aplikacja otwarta wczoraj i wznowiona dziś ma pokazywać dzisiejszy dzień. */
+    fun onResume() { if (followsToday) show(LocalDate.now()) }
+
+    /** [alternatives]: warianty rozpoznanej mowy, od najbardziej prawdopodobnego. */
+    fun addSpoken(alternatives: List<String>) {
+        val parsed = alternatives.map { MealParser.parse(it) }.filter { it.items.isNotEmpty() }
+        if (parsed.isEmpty()) {
+            notice = Notice("Nie rozpoznałem składników. Powiedz np. „200 g ryżu i 150 g kurczaka”.")
+            return
+        }
+        fun resolved(i: Int) = parsed[i].items.map { resolve(it, custom, store.builtIn) }
+        // Kolejny wariant tylko wtedy, gdy jest rozpoznany w całości, a pierwszy nie.
+        val best = parsed.indices.firstOrNull { i -> resolved(i).all { it is Resolved.Ready } } ?: 0
+        val day = parsed[best].daysAgo?.let { LocalDate.now().minusDays(it.toLong()) } ?: date
+
+        val added = mutableListOf<Long>()
+        val names = mutableListOf<String>()
+        val asks = mutableListOf<Question>()
+        for (r in resolved(best)) when (r) {
+            is Resolved.Ready -> {
+                added += store.add(day.toString(), r.product, r.grams)
+                names += "${r.product.name} ${r.grams.whole()} g"
+            }
+            is Resolved.NeedsInput -> asks += Question(nextQuestion++, day, r.spoken, r.product, r.grams)
+        }
+        questions = questions + asks
+        if (added.isNotEmpty()) notice = Notice("Dodano: " + names.joinToString(", "), added)
+        show(day)
+        TodayWidget.refresh(getApplication())
+    }
+
+    fun suggestions(query: String) = ProductMatcher.suggest(query, custom + store.builtIn).distinctBy { it.name to it.per100 }
+
+    fun answer(q: Question, product: Product, grams: Double, remember: Boolean) {
+        if (remember && q.product == null && q.spoken.isNotBlank()) {
+            store.remember(q.spoken, product)
+            custom = store.customProducts()
+        }
+        val id = store.add(q.date.toString(), product, grams)
+        notice = Notice("Dodano: ${product.name} ${grams.whole()} g", listOf(id))
+        skip(q)
+        changed()
+    }
+
+    fun skip(q: Question) { questions = questions.filter { it.id != q.id } }
+
+    fun setGrams(entry: Entry, grams: Double) { store.setGrams(entry.id, grams); changed() }
+    fun delete(ids: List<Long>) { store.delete(ids); changed() }
+    fun forget(product: Product) { product.aliases.forEach(store::forget); custom = store.customProducts() }
+
+    private fun changed() { reload(); TodayWidget.refresh(getApplication()) }
+    private fun reload() { entries = store.entries(date.toString()) }
+}

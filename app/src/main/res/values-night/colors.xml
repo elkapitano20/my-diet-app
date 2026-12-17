@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#2E6B3F</color>
+    <color name="dictate">#B4532A</color>
+    <color name="widget_bg">#1B231D</color>
+    <color name="widget_text">#E6EDE5</color>
+    <color name="widget_text_soft">#AEBBB0</color>
+</resources>
