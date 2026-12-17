@@ -87,6 +87,7 @@ class CoreTest {
         for (t in listOf(
             "obiad 650 kcal 40 g białka 20 g tłuszczu 60 g węglowodanów",
             "dodaj obiad 650 kcal, 40g białka, 20 tłuszczu i 60 węglowodanów",
+            "obiad 650 kcal 40 bialka 20 tluszczu 60 weglowodanow",
             "Obiad 650 kcal białko 40 tłuszcz 20 węglowodany 60",
             "obiad białko 40 g, tłuszcz 20 g, węglowodany 60 g, 650 kalorii",
             "obiad sześćset pięćdziesiąt kalorii czterdzieści białka dwadzieścia tłuszczu sześćdziesiąt węgli",

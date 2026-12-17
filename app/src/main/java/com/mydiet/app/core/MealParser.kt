@@ -79,7 +79,7 @@ object MealParser {
     }
 
     private val KCAL = Regex("kcal|kalori\\p{L}*|kilokalori\\p{L}*")
-    private val MACROS = listOf(Regex("białk(o|a|iem)"), Regex("tłuszcz\\p{L}*"), Regex("węglowodan\\p{L}*|węgl(e|i|ami)"))
+    private val MACROS = listOf(Regex("bialk(o|a|iem)"), Regex("tluszcz\\p{L}*"), Regex("weglowodan\\p{L}*|wegl(e|i|ami)")) // bez polskich znaków
     private val ACTIONS = setOf("dodaj", "dopisz", "zapisz", "zjadłem", "zjadłam", "jadłem", "jadłam", "wypiłem", "wypiłam", "proszę", "na")
 
     fun mentionsKcal(text: String) = words(text.lowercase().replace(Regex("(\\d)(?=\\p{L})"), "$1 ")).any(KCAL::matches)
@@ -107,7 +107,7 @@ object MealParser {
         val kcal = (parts.getOrNull(at - 1) as? Quantity)?.amount ?: return null
         parts.subList(at - 1, at + 1).clear()
 
-        fun macroAt(i: Int) = (parts[i] as? String)?.let { w -> MACROS.indexOfFirst { it.matches(w) } } ?: -1
+        fun macroAt(i: Int) = (parts[i] as? String)?.let { w -> MACROS.indexOfFirst { it.matches(stripDiacritics(w)) } } ?: -1
         val first = parts.indices.firstOrNull { macroAt(it) >= 0 }
         val step = if (first != null && parts.getOrNull(first - 1) is Quantity) -1 else 1
         val values = arrayOfNulls<Double>(3)

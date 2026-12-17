@@ -20,7 +20,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Druga ikona: od razu słucha. Dzięki niej działa "OK Google, otwórz Dietomat". -->
+        <!-- Druga ikona: od razu słucha. Dzięki niej działa "OK Google, otwórz Dyktuj posiłek". -->
         <activity-alias
             android:name=".DictateLauncher"
             android:exported="true"
