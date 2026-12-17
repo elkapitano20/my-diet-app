@@ -11,7 +11,7 @@ import com.mydiet.app.core.Product
 import com.mydiet.app.core.ProductCsv
 
 /** Cały stan aplikacji, lokalnie w SQLite. Wpis trzyma kopię wartości, więc zmiana produktu nie zmienia historii. */
-class Store private constructor(private val context: Context) : SQLiteOpenHelper(context, "mydiet.db", null, 1) {
+class Store private constructor(private val context: Context) : SQLiteOpenHelper(context, "mydiet.db", null, 2) {
 
     val builtIn: List<Product> by lazy {
         ProductCsv.parse(context.assets.open("products.csv").bufferedReader().use { it.readText() })
@@ -19,23 +19,35 @@ class Store private constructor(private val context: Context) : SQLiteOpenHelper
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE entry(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, name TEXT NOT NULL, " +
-            "grams REAL NOT NULL, kcal REAL NOT NULL, protein REAL NOT NULL, fat REAL NOT NULL, carbs REAL NOT NULL)")
+            "grams REAL NOT NULL, kcal REAL NOT NULL, protein REAL NOT NULL, fat REAL NOT NULL, carbs REAL NOT NULL, direct INTEGER NOT NULL DEFAULT 0)")
         db.execSQL("CREATE INDEX entry_date ON entry(date)")
         db.execSQL("CREATE TABLE product(alias TEXT PRIMARY KEY, name TEXT NOT NULL, kcal REAL NOT NULL, " +
             "protein REAL NOT NULL, fat REAL NOT NULL, carbs REAL NOT NULL, measures TEXT NOT NULL)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) db.execSQL("ALTER TABLE entry ADD COLUMN direct INTEGER NOT NULL DEFAULT 0")
+    }
 
     fun entries(date: String): List<Entry> =
         readableDatabase.rawQuery("SELECT * FROM entry WHERE date = ? ORDER BY id", arrayOf(date)).map {
-            Entry(long("id"), str("date"), str("name"), num("grams"), macros())
+            Entry(long("id"), str("date"), str("name"), num("grams"), macros(), long("direct") == 1L)
         }
 
     fun add(date: String, product: Product, grams: Double): Long =
         writableDatabase.insertOrThrow("entry", null, values(product.per100).apply {
             put("date", date); put("name", product.name); put("grams", grams)
         })
+
+    /** Gotowy posiłek: [total] to wartości całości. */
+    fun addDirect(date: String, name: String, total: Macros): Long =
+        writableDatabase.insertOrThrow("entry", null, values(total).apply {
+            put("date", date); put("name", name); put("grams", 0.0); put("direct", 1)
+        })
+
+    fun updateDirect(id: Long, name: String, total: Macros) {
+        writableDatabase.update("entry", values(total).apply { put("name", name) }, "id = ?", arrayOf("$id"))
+    }
 
     fun setGrams(id: Long, grams: Double) {
         writableDatabase.update("entry", ContentValues().apply { put("grams", grams) }, "id = ?", arrayOf("$id"))

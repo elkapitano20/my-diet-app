@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import com.mydiet.app.core.Entry
+import com.mydiet.app.core.Macros
 import com.mydiet.app.core.MealParser
 import com.mydiet.app.core.Product
 import com.mydiet.app.core.ProductMatcher
@@ -46,6 +47,19 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** [alternatives]: warianty rozpoznanej mowy, od najbardziej prawdopodobnego. */
     fun addSpoken(alternatives: List<String>) {
+        if (alternatives.firstOrNull()?.let(MealParser::mentionsKcal) == true) {
+            val meal = alternatives.firstNotNullOfOrNull(MealParser::parseDirect)
+            if (meal == null) {
+                notice = Notice("Nie zrozumiałem. Powiedz np. „obiad 650 kcal, 40 g białka, 20 g tłuszczu, 60 g węglowodanów”, a składniki dodaj osobno.")
+                return
+            }
+            meal.daysAgo?.let { show(LocalDate.now().minusDays(it.toLong())) }
+            val missing = listOfNotNull("białka".takeIf { meal.protein == null }, "tłuszczu".takeIf { meal.fat == null },
+                "węglowodanów".takeIf { meal.carbs == null })
+            addDirect(meal.name, Macros(meal.kcal, meal.protein ?: 0.0, meal.fat ?: 0.0, meal.carbs ?: 0.0),
+                if (missing.isEmpty()) "" else ". Nie podano: ${missing.joinToString(", ")} – liczę jako 0")
+            return
+        }
         val parsed = alternatives.map { MealParser.parse(it) }.filter { it.items.isNotEmpty() }
         if (parsed.isEmpty()) {
             notice = Notice("Nie rozpoznałem składników. Powiedz np. „200 g ryżu i 150 g kurczaka”.")
@@ -71,6 +85,14 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
         show(day)
         TodayWidget.refresh(getApplication())
     }
+
+    fun addDirect(name: String, total: Macros, remark: String = "") {
+        val id = store.addDirect(date.toString(), name, total)
+        notice = Notice("Dodano: $name ${total.kcal.whole()} kcal$remark", listOf(id))
+        changed()
+    }
+
+    fun updateDirect(entry: Entry, name: String, total: Macros) { store.updateDirect(entry.id, name, total); changed() }
 
     fun suggestions(query: String) = ProductMatcher.suggest(query, custom + store.builtIn).distinctBy { it.name to it.per100 }
 

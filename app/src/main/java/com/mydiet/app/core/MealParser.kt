@@ -5,6 +5,9 @@ data class SpokenItem(val name: String, val amount: Double?, val unit: String)
 
 data class SpokenMeal(val items: List<SpokenItem>, /** 0 = dziś, 1 = wczoraj...; null = nie podano */ val daysAgo: Int?)
 
+/** Posiłek podany od razu z wartościami; null = makroskładnik nie padł. */
+data class DirectMeal(val name: String, val kcal: Double, val protein: Double?, val fat: Double?, val carbs: Double?, val daysAgo: Int?)
+
 /** Zamienia tekst typu "dodaj 200 g ryżu i 150 gramów piersi z kurczaka" na listę pozycji. */
 object MealParser {
     const val GRAM = "g"
@@ -73,6 +76,52 @@ object MealParser {
             parseChunk(tokens)
         }
         return SpokenMeal(items, daysAgo)
+    }
+
+    private val KCAL = Regex("kcal|kalori\\p{L}*|kilokalori\\p{L}*")
+    private val MACROS = listOf(Regex("białk(o|a|iem)"), Regex("tłuszcz\\p{L}*"), Regex("węglowodan\\p{L}*|węgl(e|i|ami)"))
+    private val ACTIONS = setOf("dodaj", "dopisz", "zapisz", "zjadłem", "zjadłam", "jadłem", "jadłam", "wypiłem", "wypiłam", "proszę", "na")
+
+    fun mentionsKcal(text: String) = words(text.lowercase().replace(Regex("(\\d)(?=\\p{L})"), "$1 ")).any(KCAL::matches)
+
+    /**
+     * "obiad 650 kcal 40 g białka 20 g tłuszczu 60 g węglowodanów", także w szyku "białko 40, tłuszcz 20".
+     * Zwraca null, gdy kcal nie padły dokładnie raz albo w tekście są też składniki z gramaturą.
+     */
+    fun parseDirect(text: String): DirectMeal? {
+        var daysAgo: Int? = null
+        val tokens = words(
+            text.lowercase().replace(Regex("(w\\s+)?(aplikacji|apce|apki)?\\s*\\bmy diet\\b"), " ")
+                .replace(Regex("(\\d)(?=\\p{L})"), "$1 "),
+        ).filter { w -> DAYS[w]?.let { daysAgo = it }; w !in DAYS && w !in ACTIONS }
+
+        // Elementy: liczba (z opcjonalnymi gramami) albo słowo.
+        val parts = mutableListOf<Any>()
+        var i = 0
+        while (i < tokens.size) {
+            val isNumber = tokens[i][0].isDigit() || tokens[i] in NUMBERS
+            val (q, next) = if (isNumber) quantityAt(tokens, i) else null to i
+            if (q != null) { parts += q; i = next } else { parts += tokens[i]; i++ }
+        }
+        val at = parts.indices.filter { (parts[it] as? String)?.let(KCAL::matches) == true }.singleOrNull() ?: return null
+        val kcal = (parts.getOrNull(at - 1) as? Quantity)?.amount ?: return null
+        parts.subList(at - 1, at + 1).clear()
+
+        fun macroAt(i: Int) = (parts[i] as? String)?.let { w -> MACROS.indexOfFirst { it.matches(w) } } ?: -1
+        val first = parts.indices.firstOrNull { macroAt(it) >= 0 }
+        val step = if (first != null && parts.getOrNull(first - 1) is Quantity) -1 else 1
+        val values = arrayOfNulls<Double>(3)
+        val used = mutableSetOf<Int>()
+        for (p in parts.indices) {
+            val m = macroAt(p)
+            val q = if (m >= 0) parts.getOrNull(p + step) as? Quantity else null
+            if (q != null && values[m] == null) { values[m] = q.amount; used += p; used += p + step }
+        }
+        val rest = parts.filterIndexed { n, _ -> n !in used }
+        if (rest.any { it is Quantity && (it.unit == GRAM || it.unit != PIECE) }) return null
+        val name = rest.map { if (it is Quantity) it.amount.toString().removeSuffix(".0") else it.toString() }
+            .dropWhile { it in EDGE_WORDS }.dropLastWhile { it in EDGE_WORDS }.joinToString(" ")
+        return DirectMeal(name.ifEmpty { "posiłek" }.replaceFirstChar { it.uppercase() }, kcal, values[0], values[1], values[2], daysAgo)
     }
 
     private fun parseChunk(all: List<String>): List<SpokenItem> {

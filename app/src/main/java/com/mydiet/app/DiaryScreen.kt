@@ -62,6 +62,7 @@ private fun label(d: LocalDate): String {
 fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var editing by remember { mutableStateOf<Entry?>(null) }
+    var addingDirect by rememberSaveable { mutableStateOf(false) }
     var showProducts by rememberSaveable { mutableStateOf(false) }
 
     val notice = model.notice
@@ -97,14 +98,21 @@ fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit) {
                 )
             }
             items(model.entries, key = { it.id }) { e ->
-                FoodRow(e.name, "${e.grams.one()} g · ${e.total.line()}", "${e.total.kcal.whole()} kcal") { editing = e }
+                FoodRow(e.name, if (e.direct) e.total.line() else "${e.grams.one()} g · ${e.total.line()}", "${e.total.kcal.whole()} kcal") { editing = e }
+            }
+            item {
+                TextButton({ addingDirect = true }, Modifier.padding(top = 8.dp)) { Text("Dodaj gotowy posiłek (kcal i makro)") }
             }
         }
     }
 
     model.questions.firstOrNull()?.let { q -> key(q.id) { QuestionSheet(model, q) } }
+    if (addingDirect) DirectMealDialog(null, onSave = { name, m -> model.addDirect(name, m); addingDirect = false },
+        onDelete = null, onDismiss = { addingDirect = false })
     editing?.let { e ->
-        EditDialog(e, onSave = { model.setGrams(e, it); editing = null },
+        if (e.direct) DirectMealDialog(e, onSave = { name, m -> model.updateDirect(e, name, m); editing = null },
+            onDelete = { model.delete(listOf(e.id)); editing = null }, onDismiss = { editing = null })
+        else EditDialog(e, onSave = { model.setGrams(e, it); editing = null },
             onDelete = { model.delete(listOf(e.id)); editing = null }, onDismiss = { editing = null })
     }
     if (showProducts) ProductsDialog(model) { showProducts = false }
@@ -267,6 +275,46 @@ private fun EditDialog(entry: Entry, onSave: (Double) -> Unit, onDelete: () -> U
         text = { NumberField(grams, { grams = it }, "Gramy") },
         confirmButton = { TextButton({ g?.let(onSave) }, enabled = g != null) { Text("Zapisz") } },
         dismissButton = { TextButton(onDelete) { Text("Usuń", color = MaterialTheme.colorScheme.error) } },
+    )
+}
+
+/** Posiłek bez składników: wartości dotyczą całości, a nie 100 g. Puste makro = 0. */
+@Composable
+private fun DirectMealDialog(entry: Entry?, onSave: (String, Macros) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf(entry?.name.orEmpty()) }
+    val start = entry?.per100?.let { listOf(it.kcal, it.protein, it.fat, it.carbs) }
+    var kcal by rememberSaveable { mutableStateOf(start?.get(0)?.one().orEmpty()) }
+    var protein by rememberSaveable { mutableStateOf(start?.get(1)?.one().orEmpty()) }
+    var fat by rememberSaveable { mutableStateOf(start?.get(2)?.one().orEmpty()) }
+    var carbs by rememberSaveable { mutableStateOf(start?.get(3)?.one().orEmpty()) }
+    fun macro(s: String) = if (s.isBlank()) 0.0 else s.number()?.takeIf { it >= 0 }
+    val k = kcal.number()?.takeIf { it >= 0 }
+    val (p, f, c) = listOf(macro(protein), macro(fat), macro(carbs))
+    AlertDialog(
+        onDismiss,
+        title = { Text("Gotowy posiłek") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Podaj wartości całego posiłku.")
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Nazwa") }, singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumberField(kcal, { kcal = it }, "kcal", Modifier.weight(1f))
+                    NumberField(protein, { protein = it }, "Białko", Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumberField(fat, { fat = it }, "Tłuszcz", Modifier.weight(1f))
+                    NumberField(carbs, { carbs = it }, "Węgle", Modifier.weight(1f))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton({ onSave(name.trim().ifEmpty { "Posiłek" }, Macros(k!!, p!!, f!!, c!!)) },
+                enabled = k != null && p != null && f != null && c != null) { Text("Zapisz") }
+        },
+        dismissButton = {
+            if (onDelete != null) TextButton(onDelete) { Text("Usuń", color = MaterialTheme.colorScheme.error) }
+            else TextButton(onDismiss) { Text("Anuluj") }
+        },
     )
 }
 

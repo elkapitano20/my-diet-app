@@ -82,6 +82,25 @@ class CoreTest {
         assertTrue(MealParser.parse("").items.isEmpty())
     }
 
+    @Test fun directMeals() {
+        val full = DirectMeal("Obiad", 650.0, 40.0, 20.0, 60.0, null)
+        for (t in listOf(
+            "obiad 650 kcal 40 g białka 20 g tłuszczu 60 g węglowodanów",
+            "dodaj obiad 650 kcal, 40g białka, 20 tłuszczu i 60 węglowodanów",
+            "Obiad 650 kcal białko 40 tłuszcz 20 węglowodany 60",
+            "obiad białko 40 g, tłuszcz 20 g, węglowodany 60 g, 650 kalorii",
+            "obiad sześćset pięćdziesiąt kalorii czterdzieści białka dwadzieścia tłuszczu sześćdziesiąt węgli",
+        )) assertEquals(t, full, MealParser.parseDirect(t))
+        assertEquals(DirectMeal("Kebab z frytkami", 900.0, null, null, null, 1), MealParser.parseDirect("wczoraj kebab z frytkami 900 kcal"))
+        assertEquals("2 kanapki", MealParser.parseDirect("2 kanapki 500 kcal")?.name)
+        assertEquals("Posiłek", MealParser.parseDirect("posiłek 500 kcal")?.name)
+        // Składników z gramaturą nie wolno po cichu zgubić w nazwie.
+        assertNull(MealParser.parseDirect("200 g ryżu i batonik 200 kcal"))
+        assertFalse(MealParser.mentionsKcal("200 g ryżu i białko 2 sztuki"))
+        val e = Entry(1, "", "Obiad", 0.0, Macros(650.0, 40.0, 20.0, 60.0), direct = true)
+        assertEquals(650.0, e.total.kcal, 1e-9)
+    }
+
     @Test fun macrosScale() {
         val m = Macros(350.0, 7.0, 0.7, 78.0).forGrams(200.0) + Macros.ZERO
         assertEquals(700.0, m.kcal, 1e-9)
@@ -94,10 +113,10 @@ class CoreTest {
         assertEquals(emptyMap<String, Any>(), aliases.groupBy { it.first }.filter { it.value.size > 1 })
         // Każdy alias musi prowadzić do swojego produktu.
         assertEquals(emptyList<Any>(), aliases.filter { (a, n) -> ProductMatcher.find(a, emptyList(), products)?.name != n })
-        // kcal ma się zgadzać z makro; alkohol i ok. 30 g błonnika w kakao mają kalorie spoza B/T/W.
+        // Błonnik ma kalorie, a nie jest w węglowodanach, więc kcal może być wyższe niż z B/T/W, ale nie dużo niższe.
         val off = products.filter { p -> listOf("Piwo", "Wino", "Kakao").none { p.name.startsWith(it) } }.filter { p ->
-            val calc = with(p.per100) { 4 * protein + 9 * fat + 4 * carbs }
-            kotlin.math.abs(calc - p.per100.kcal) > maxOf(15.0, p.per100.kcal * 0.12)
+            val diff = p.per100.kcal - with(p.per100) { 4 * protein + 9 * fat + 4 * carbs }
+            diff < -maxOf(15.0, p.per100.kcal * 0.12) || diff > maxOf(25.0, p.per100.kcal * 0.25)
         }
         assertEquals(emptyList<Any>(), off.map { it.name to it.per100 })
     }

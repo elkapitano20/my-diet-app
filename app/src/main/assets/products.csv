@@ -1,210 +1,216 @@
-# nazwa;aliasy (|);kcal;białko;tłuszcz;węglowodany;miary w gramach (miara=gramy|...)
+# nazwa;aliasy (|);kcal;białko;tłuszcz;węglowodany;miary w gramach (miara=gramy|...);źródło
+# Źródło "USDA n" = FoodData Central, SR Legacy, fdcId n; puste = wartość typowa, nie z tabeli.
+# Węglowodany są bez błonnika, tak jak na polskich etykietach (USDA podaje je z błonnikiem).
+# Otręby i kakao: kcal liczone jak na etykietach UE, bo USDA stosuje dla nich obniżone przeliczniki.
 # Wartości na 100 g produktu. Bez dopisku "gotowany" produkt jest surowy/suchy.
-Ryż biały (suchy);ryż|ryż biały|biały ryż|ryż suchy;350;7;0.7;78;łyżka=15|szklanka=200|torebka=100
-Ryż basmati (suchy);ryż basmati|basmati;350;8.5;0.8;77;łyżka=15|szklanka=200|torebka=100
-Ryż jaśminowy (suchy);ryż jaśminowy;351;7;0.6;79;łyżka=15|szklanka=200|torebka=100
-Ryż brązowy (suchy);ryż brązowy|brązowy ryż|ryż pełnoziarnisty;360;7.5;2.8;74;łyżka=15|szklanka=200|torebka=100
-Ryż biały (gotowany);ryż gotowany|ugotowany ryż|ryż biały gotowany;130;2.7;0.3;28;łyżka=20
-Makaron (suchy);makaron|makaron pszenny|makaron suchy|spaghetti|penne;355;12;1.5;72;
-Makaron pełnoziarnisty (suchy);makaron pełnoziarnisty|makaron razowy;345;13;2.5;63;
-Makaron (gotowany);makaron gotowany|ugotowany makaron;155;5.5;0.9;31;
-Makaron ryżowy (suchy);makaron ryżowy;355;7;0.6;80;
-Kasza gryczana (sucha);kasza gryczana|gryczana;343;12.6;3.1;65;torebka=100|łyżka=13
-Kasza jaglana (sucha);kasza jaglana|jaglana;360;10.5;3.5;70;torebka=100|łyżka=13
-Kasza jęczmienna (sucha);kasza jęczmienna|kasza pęczak|pęczak;345;9.5;1.7;71;torebka=100|łyżka=13
-Kasza bulgur (sucha);bulgur|kasza bulgur;345;12.5;1.5;66;torebka=100|łyżka=13
-Kasza kuskus (sucha);kuskus|kasza kuskus|couscous;360;12.5;1;73;łyżka=12
-Kasza manna (sucha);kasza manna|manna;350;10.5;1;73;łyżka=12
-Komosa ryżowa (sucha);komosa ryżowa|quinoa;365;14;6;60;łyżka=12
-Płatki owsiane;płatki owsiane|owsianka|płatki;370;13;7;59;łyżka=10|szklanka=100
-Otręby owsiane;otręby owsiane|otręby;360;17;7;50;łyżka=7
-Płatki kukurydziane;płatki kukurydziane|corn flakes;375;7.5;0.9;84;szklanka=30
-Granola;granola|musli;450;10;17;62;łyżka=10
-Mąka pszenna;mąka|mąka pszenna;345;10;1.2;73;łyżka=12|szklanka=150
-Mąka pełnoziarnista;mąka pełnoziarnista|mąka razowa;335;12;2;64;łyżka=12
-Bułka tarta;bułka tarta;360;11;3.5;71;łyżka=10
-Chleb pszenny;chleb|chleb pszenny|chleb biały|pieczywo;255;8;1.5;51;kromka=35|szt=35
-Chleb żytni;chleb żytni|chleb razowy|chleb ciemny;225;6;1.5;44;kromka=35|szt=35
-Chleb pełnoziarnisty;chleb pełnoziarnisty|chleb graham;235;9;2.5;41;kromka=35|szt=35
-Chleb tostowy;chleb tostowy|tost|tosty;265;8;3.5;49;kromka=25|szt=25
-Bułka kajzerka;bułka|kajzerka|bułka pszenna;275;9;2;55;szt=60
-Bułka grahamka;grahamka|bułka grahamka|bułka pełnoziarnista;255;9;2;49;szt=70
-Bagietka;bagietka;270;9;1.5;55;szt=250
-Tortilla pszenna;tortilla|tortilla pszenna|wrap;305;8;7;51;szt=62
-Wafle ryżowe;wafel ryżowy|wafle ryżowe|wafle;385;8;3;81;szt=9
-Pieczywo chrupkie;pieczywo chrupkie;340;10;1.7;66;szt=10
-Pierś z kurczaka (surowa);pierś z kurczaka|kurczak|filet z kurczaka|pierś kurczaka|kurczak pierś|mięso z kurczaka|filet z piersi kurczaka;108;23;1.5;0;
-Udko z kurczaka ze skórą (surowe);udko z kurczaka|udko|udka z kurczaka;190;17;13.5;0;
-Udziec z kurczaka bez skóry (surowy);udziec z kurczaka|mięso z udka|udziec kurczaka;121;19.7;4.1;0;
-Skrzydełka z kurczaka (surowe);skrzydełka|skrzydełka z kurczaka;205;18;14.5;0;
-Pierś z kurczaka (pieczona);kurczak pieczony|pieczona pierś z kurczaka|kurczak gotowany|gotowana pierś z kurczaka|kurczak z grilla|kurczak grillowany;165;31;3.6;0;
-Mięso mielone z kurczaka (surowe);kurczak mielony|mielone z kurczaka|mięso mielone z kurczaka;143;17.5;8;0;
-Pierś z indyka (surowa);pierś z indyka|indyk|filet z indyka;107;24;1.2;0;
-Mięso mielone z indyka (surowe);mielone z indyka|indyk mielony|mięso mielone z indyka;148;19.7;7.7;0;
-Wołowina chuda (surowa);wołowina|mięso wołowe;131;21.5;5;0;
-Mięso mielone wołowe (surowe);wołowina mielona|mielone wołowe|mięso mielone wołowe|mielona wołowina;201;19;14;0;
-Stek wołowy (surowy);stek|antrykot|stek wołowy;191;20;12.3;0;
-Polędwica wołowa (surowa);polędwica wołowa;128;21;4.9;0;
-Schab (surowy);schab|schab wieprzowy|kotlet schabowy surowy;131;22;4.8;0;
-Szynka wieprzowa (surowe mięso);szynka wieprzowa|mięso z szynki;133;21;5.4;0;
-Polędwiczka wieprzowa (surowa);polędwiczka|polędwiczka wieprzowa|polędwica wieprzowa;110;21;2.8;0;
-Karkówka (surowa);karkówka;220;17;17;0;
-Łopatka wieprzowa (surowa);łopatka|łopatka wieprzowa|wieprzowina;186;17.5;13;0;
-Mięso mielone wieprzowe (surowe);mielone|mielone wieprzowe|mięso mielone|mięso mielone wieprzowe|wieprzowina mielona;249;17;20;0;
-Żeberka (surowe);żeberka|żeberka wieprzowe;277;15.5;24;0;
-Boczek (surowy);boczek|boczek wędzony;450;13;44;0.5;plaster=15
-Pierś z kaczki ze skórą (surowa);kaczka|pierś z kaczki;202;16;15;0;
-Wątróbka drobiowa (surowa);wątróbka|wątróbka drobiowa|wątróbka z kurczaka;119;17;4.8;0.7;
-Szynka (wędlina);szynka|szynka wędzona|szynka gotowana|wędlina;110;18.5;3.5;1;plaster=15|szt=15
-Szynka z indyka;szynka z indyka|wędlina z indyka|polędwica z indyka|szynka drobiowa;95;18;2;1.5;plaster=15
-Szynka parmeńska;szynka parmeńska|prosciutto;250;27;16;0;plaster=12
-Kabanosy;kabanos|kabanosy;470;25;40;2;szt=25
-Kiełbasa;kiełbasa|kiełbaska|kiełbasa wieprzowa|kiełbasa śląska;260;15;22;1;szt=100
-Parówki;parówka|parówki;250;12;21.5;2;szt=45
-Salami;salami;410;21;36;1;plaster=6
-Łosoś (surowy);łosoś|filet z łososia|łosoś surowy;208;20;13.6;0;
-Łosoś wędzony;łosoś wędzony|wędzony łosoś;180;22;10;0.5;plaster=20
-Dorsz (surowy);dorsz|filet z dorsza;80;18;0.7;0;
-Pstrąg (surowy);pstrąg;130;20;5.5;0;
-Mintaj (surowy);mintaj;76;17;0.8;0;
-Makrela wędzona;makrela|makrela wędzona;300;20;24.5;0;
-Śledź w oleju;śledź|śledź w oleju;300;15;26;1;
-Tuńczyk w sosie własnym (odsączony);tuńczyk|tuńczyk w sosie własnym|tuńczyk z puszki;110;25;1;0;puszka=120
-Tuńczyk w oleju (odsączony);tuńczyk w oleju;190;27;9;0;puszka=120
-Krewetki (surowe);krewetki|krewetka;85;19;0.8;0.5;szt=10
-Jajko;jajko|jajo|jajko kurze|jajko gotowane|jajko na twardo|jajko na miękko;143;12.6;9.7;0.7;szt=55
-Białko jaja;białko|białko jajka|białko jaja;52;11;0.2;0.7;szt=33
-Żółtko jaja;żółtko|żółtko jajka|żółtko jaja;322;16;27;3.6;szt=18
-Mleko 2%;mleko|mleko 2%;50;3.4;2;4.8;szklanka=250|łyżka=15
-Mleko 3,2%;mleko 3,2%|mleko pełne|mleko tłuste;61;3.3;3.2;4.7;szklanka=250|łyżka=15
-Mleko 1,5%;mleko 1,5%;46;3.4;1.5;4.8;szklanka=250|łyżka=15
-Mleko 0,5%;mleko 0,5%|mleko odtłuszczone|mleko chude;38;3.5;0.5;4.9;szklanka=250|łyżka=15
-Napój migdałowy niesłodzony;mleko migdałowe|napój migdałowy;15;0.5;1.2;0.3;szklanka=250
-Napój owsiany;mleko owsiane|napój owsiany;46;0.8;1.5;7;szklanka=250
-Napój sojowy niesłodzony;mleko sojowe|napój sojowy;35;3.3;1.9;0.7;szklanka=250
-Jogurt naturalny;jogurt|jogurt naturalny;62;4.5;3;4.8;łyżka=20|szklanka=250
-Jogurt grecki;jogurt grecki|jogurt typu greckiego;121;4;10;4;łyżka=20
-Skyr naturalny;skyr|skyr naturalny;64;12;0;4;łyżka=20|opakowanie=150|szt=150
-Kefir;kefir;50;3.4;2;4.7;szklanka=250
-Maślanka;maślanka;40;3.2;0.8;4.6;szklanka=250
-Twaróg półtłusty;twaróg|twaróg półtłusty|ser biały|biały ser;133;18;4.7;3.7;plaster=30|kostka=250
-Twaróg chudy;twaróg chudy|chudy twaróg;99;19.8;0.5;3.5;plaster=30|kostka=250
-Twaróg tłusty;twaróg tłusty;175;17.7;10;3.5;plaster=30|kostka=250
-Serek wiejski;serek wiejski;97;11;5;2;opakowanie=200|szt=200|łyżka=20
-Serek kanapkowy;serek kanapkowy|serek śmietankowy|philadelphia;230;5.5;21;4;łyżka=20
-Ser żółty gouda;ser|ser żółty|gouda|żółty ser;355;25;28;0.5;plaster=20
-Mozzarella;mozzarella;245;18;19;1;kulka=125|plaster=20|szt=125
-Feta;feta|ser feta;265;15;21.5;3;kostka=200
-Parmezan;parmezan;400;35;29;0.5;łyżka=8
-Ser camembert;camembert|ser camembert;290;20;23.5;0.5;
-Halloumi;halloumi;320;22;25.5;2;
-Śmietana 18%;śmietana|śmietana 18%;185;2.5;18;3.6;łyżka=20
-Śmietana 12%;śmietana 12%;133;2.7;12;3.9;łyżka=20
-Śmietanka 30%;śmietanka|śmietanka 30%|śmietana 30%;287;2.2;30;3.1;łyżka=15
-Masło;masło;735;0.7;82;0.7;łyżka=14|łyżeczka=5|kostka=200|plaster=5
-Masło klarowane;masło klarowane|ghee;890;0;99;0;łyżka=12|łyżeczka=5
-Margaryna;margaryna;540;0.2;60;0.4;łyżka=14|łyżeczka=5
-Oliwa z oliwek;oliwa|oliwa z oliwek;885;0;100;0;łyżka=10|łyżeczka=4
-Olej rzepakowy;olej|olej rzepakowy|olej słonecznikowy;885;0;100;0;łyżka=10|łyżeczka=4
-Olej kokosowy;olej kokosowy;890;0;99;0;łyżka=12|łyżeczka=5
-Smalec;smalec;898;0;99.5;0;łyżka=14
-Ziemniaki (surowe);ziemniak|ziemniaki|kartofle;77;2;0.1;17;szt=90
-Ziemniaki (gotowane);ziemniaki gotowane|gotowane ziemniaki|puree;80;1.8;0.1;18;szt=90
-Bataty (surowe);batat|bataty|słodki ziemniak|słodkie ziemniaki;86;1.6;0.1;20;szt=200
-Frytki;frytki;290;3.5;14;37;
-Pomidor;pomidor|pomidory;18;0.9;0.2;3.9;szt=150|plaster=20
-Pomidorki koktajlowe;pomidorki|pomidorki koktajlowe|pomidory koktajlowe;20;0.9;0.2;3.9;szt=15
-Pomidory z puszki;pomidory z puszki|pomidory krojone|passata|przecier pomidorowy;25;1.3;0.2;4;puszka=400|łyżka=15
-Koncentrat pomidorowy;koncentrat pomidorowy|koncentrat;90;4.5;0.5;16;łyżka=20|łyżeczka=8
-Ogórek;ogórek|ogórki|ogórek świeży;15;0.7;0.1;3;szt=180
-Ogórek kiszony;ogórek kiszony|ogórki kiszone;12;0.9;0.1;1.9;szt=60
-Papryka czerwona;papryka|papryka czerwona|czerwona papryka;31;1;0.3;6;szt=200
-Marchew;marchew|marchewka|marchwi;41;0.9;0.2;9.6;szt=80
-Cebula;cebula|cebulka;40;1.1;0.1;9.3;szt=100
-Czosnek;czosnek|czosnku;149;6.4;0.5;33;ząbek=5|szt=40
-Por;por;61;1.5;0.3;14;szt=150
-Brokuł;brokuł|brokuły;34;2.8;0.4;6.6;szt=400
-Kalafior;kalafior;25;1.9;0.3;5;szt=700
-Cukinia;cukinia;17;1.2;0.3;3.1;szt=300
-Bakłażan;bakłażan;25;1;0.2;6;szt=300
-Szpinak;szpinak;23;2.9;0.4;3.6;garść=25
-Sałata;sałata|sałata lodowa|mix sałat;15;1.3;0.2;2.9;garść=25|liść=10
-Rukola;rukola;25;2.6;0.7;3.7;garść=20
-Kapusta biała;kapusta|kapusta biała;25;1.3;0.1;5.8;
-Kapusta kiszona;kapusta kiszona|kiszona kapusta;19;0.9;0.1;4.3;
-Kapusta pekińska;kapusta pekińska;16;1.2;0.2;3.2;
-Buraki;burak|buraki;43;1.6;0.2;9.6;szt=120
-Pieczarki;pieczarka|pieczarki;22;3.1;0.3;3.3;szt=20
-Dynia;dynia;26;1;0.1;6.5;
-Szparagi;szparagi|szparag;20;2.2;0.1;3.9;szt=20
-Fasolka szparagowa;fasolka szparagowa;31;1.8;0.2;7;
-Groszek zielony;groszek|groszek zielony|zielony groszek;81;5.4;0.4;14.5;łyżka=15
-Kukurydza z puszki;kukurydza|kukurydza z puszki;85;2.9;1.3;15;łyżka=15|puszka=280
-Rzodkiewka;rzodkiewka|rzodkiewki;16;0.7;0.1;3.4;szt=15
-Seler korzeniowy;seler;42;1.5;0.3;9.2;
-Pietruszka korzeń;pietruszka|pietruszka korzeń;55;2.3;0.6;12;szt=60
-Mieszanka warzyw na patelnię;warzywa na patelnię|mieszanka warzyw|warzywa;45;2;0.5;8;
-Oliwki;oliwki|oliwka;145;1;15;3.8;szt=4
-Fasola czerwona z puszki;fasola|fasola czerwona|fasola z puszki;105;7;0.6;16;puszka=240|łyżka=15
-Ciecierzyca z puszki;ciecierzyca|ciecierzyca z puszki|cieciorka;130;7;2.5;19;puszka=240|łyżka=15
-Ciecierzyca (sucha);ciecierzyca sucha;364;19;6;50;
-Soczewica czerwona (sucha);soczewica|soczewica czerwona|soczewica sucha;345;24;1.5;55;łyżka=13
-Hummus;hummus;280;7;22;12;łyżka=20
-Tofu;tofu|tofu naturalne;125;13;7.5;1.5;kostka=180
-Jabłko;jabłko|jabłka;52;0.3;0.2;13.8;szt=180
-Banan;banan|banany;89;1.1;0.3;22.8;szt=120
-Gruszka;gruszka|gruszki;57;0.4;0.1;15;szt=170
-Pomarańcza;pomarańcza|pomarańcze;47;0.9;0.1;11.8;szt=180
-Mandarynka;mandarynka|mandarynki;53;0.8;0.3;13.3;szt=70
-Grejpfrut;grejpfrut;42;0.8;0.1;10.7;szt=300
-Cytryna;cytryna|sok z cytryny;29;1.1;0.3;9;szt=80|łyżka=15
-Kiwi;kiwi;61;1.1;0.5;14.7;szt=75
-Truskawki;truskawka|truskawki;32;0.7;0.3;7.7;szt=12|szklanka=150
-Maliny;malina|maliny;52;1.2;0.7;12;garść=60|szklanka=120
-Borówki;borówka|borówki|borówki amerykańskie|jagody;57;0.7;0.3;14.5;garść=60|szklanka=150
-Winogrona;winogrono|winogrona;69;0.7;0.2;18;garść=80
-Śliwka;śliwka|śliwki;46;0.7;0.3;11.4;szt=50
-Brzoskwinia;brzoskwinia|brzoskwinie|nektarynka;39;0.9;0.3;9.5;szt=130
-Czereśnie;czereśnia|czereśnie|wiśnie;63;1.1;0.2;16;garść=70
-Arbuz;arbuz;30;0.6;0.2;7.6;
-Melon;melon;34;0.8;0.2;8.2;
-Ananas;ananas;50;0.5;0.1;13;plaster=80
-Mango;mango;60;0.8;0.4;15;szt=250
-Awokado;awokado;160;2;14.7;8.5;szt=140
-Rodzynki;rodzynki;300;3;0.5;76;łyżka=15|garść=30
-Daktyle suszone;daktyle|daktyl|daktyle suszone;282;2.5;0.4;75;szt=8
-Żurawina suszona;żurawina|żurawina suszona;325;0.2;1;82;łyżka=12
-Orzechy włoskie;orzech włoski|orzechy włoskie|orzechy;654;15;65;14;garść=30|szt=5
-Orzechy laskowe;orzech laskowy|orzechy laskowe;628;15;61;17;garść=30
-Orzechy nerkowca;orzechy nerkowca|nerkowce|nerkowiec;553;18;44;30;garść=30
-Migdały;migdał|migdały;579;21;50;21.5;garść=30|szt=1.2
-Orzeszki ziemne;orzeszki ziemne|orzechy ziemne|orzeszki;567;26;49;16;garść=30
-Masło orzechowe;masło orzechowe|krem orzechowy;600;25;50;14;łyżka=20|łyżeczka=8
-Pestki dyni;pestki dyni|dynia pestki;559;30;49;11;łyżka=10
-Słonecznik łuskany;słonecznik|pestki słonecznika;584;21;51;20;łyżka=10
-Siemię lniane;siemię lniane|len;534;18;42;29;łyżka=10
-Nasiona chia;chia|nasiona chia;486;17;31;42;łyżka=10|łyżeczka=4
-Cukier;cukier|cukru;400;0;0;100;łyżka=13|łyżeczka=5
-Miód;miód|miodu;320;0.3;0;80;łyżka=25|łyżeczka=10
-Dżem;dżem|konfitura;240;0.4;0.1;59;łyżka=25|łyżeczka=10
-Krem czekoladowo-orzechowy;nutella|krem czekoladowy;539;6.3;31;57.5;łyżka=20|łyżeczka=10
-Czekolada mleczna;czekolada|czekolada mleczna;535;7.5;30;58;kostka=4|tabliczka=100
-Czekolada gorzka;czekolada gorzka|gorzka czekolada;580;8.5;43;36;kostka=4|tabliczka=100
-Kakao;kakao;350;21;15;20;łyżka=8|łyżeczka=4
-Chipsy ziemniaczane;chipsy|czipsy;535;6;33;52;garść=20
-Lody;lody|lód;205;3.5;11;24;gałka=50
-Pączek;pączek|pączki;350;6.5;14;49;szt=70
-Pizza margherita;pizza|pizza margherita;250;11;9;31;kawałek=110
-Pierogi ruskie;pierogi|pieróg|pierogi ruskie;190;6.5;4.5;31;szt=35
-Odżywka białkowa WPC;odżywka białkowa|białko serwatkowe|wpc|whey;395;76;7;8;miarka=30|porcja=30|łyżka=10
-Ketchup;ketchup|keczup;105;1.3;0.2;24;łyżka=17|łyżeczka=6
-Majonez;majonez;690;1.2;75;2.5;łyżka=20|łyżeczka=8
-Musztarda;musztarda;110;6;6;7;łyżka=15|łyżeczka=5
-Sos sojowy;sos sojowy;60;8;0;6;łyżka=15
-Mleko kokosowe;mleko kokosowe|mleczko kokosowe;180;1.7;18;2.5;puszka=400|łyżka=15
-Sok pomarańczowy;sok pomarańczowy|sok;45;0.7;0.2;10;szklanka=250
-Sok jabłkowy;sok jabłkowy;46;0.1;0.1;11;szklanka=250
-Cola;cola|coca cola|kola;42;0;0;10.6;szklanka=250|puszka=330
-Piwo jasne;piwo|piwo jasne;43;0.5;0;3.5;puszka=500|butelka=500|szt=500
-Wino czerwone wytrawne;wino|wino czerwone|wino wytrawne;82;0.1;0;2.5;kieliszek=150
-Kawa czarna;kawa|kawa czarna|czarna kawa;2;0.1;0;0.2;szklanka=250|filiżanka=150
+Ryż biały (suchy);ryż|ryż biały|biały ryż|ryż suchy;365;7.1;0.7;78.7;łyżka=15|szklanka=200|torebka=100;USDA 168877
+Ryż basmati (suchy);ryż basmati|basmati;365;7.1;0.7;78.7;łyżka=15|szklanka=200|torebka=100;USDA 168877
+Ryż jaśminowy (suchy);ryż jaśminowy;365;7.1;0.7;78.7;łyżka=15|szklanka=200|torebka=100;USDA 168877
+Ryż brązowy (suchy);ryż brązowy|brązowy ryż|ryż pełnoziarnisty;367;7.5;3.2;72.6;łyżka=15|szklanka=200|torebka=100;USDA 169703
+Ryż biały (gotowany);ryż gotowany|ugotowany ryż|ryż biały gotowany;130;2.7;0.3;27.8;łyżka=20;USDA 169757
+Makaron (suchy);makaron|makaron pszenny|makaron suchy|spaghetti|penne;371;13;1.5;71.5;;USDA 169736
+Makaron pełnoziarnisty (suchy);makaron pełnoziarnisty|makaron razowy;352;13.9;2.9;64.2;;USDA 169738
+Makaron (gotowany);makaron gotowany|ugotowany makaron;158;5.8;0.9;29.1;;USDA 169737
+Makaron ryżowy (suchy);makaron ryżowy;364;6;0.6;78.6;;USDA 169742
+Kasza gryczana (sucha);kasza gryczana|gryczana;346;11.7;2.7;64.7;torebka=100|łyżka=13;USDA 170685
+Kasza jaglana (sucha);kasza jaglana|jaglana;378;11;4.2;64.3;torebka=100|łyżka=13;USDA 169702
+Kasza jęczmienna (sucha);kasza jęczmienna|kasza pęczak|pęczak;352;9.9;1.2;62.1;torebka=100|łyżka=13;USDA 170284
+Kasza bulgur (sucha);bulgur|kasza bulgur;342;12.3;1.3;63.4;torebka=100|łyżka=13;USDA 170688
+Kasza kuskus (sucha);kuskus|kasza kuskus|couscous;376;12.8;0.6;72.4;łyżka=12;USDA 169699
+Kasza manna (sucha);kasza manna|manna;360;12.7;1.1;68.9;łyżka=12;USDA 168933
+Komosa ryżowa (sucha);komosa ryżowa|quinoa;368;14.1;6.1;57.2;łyżka=12;USDA 168874
+Płatki owsiane;płatki owsiane|owsianka|płatki;379;13.2;6.5;57.6;łyżka=10|szklanka=100;USDA 173904
+Otręby owsiane;otręby owsiane|otręby;366;17.3;7;50.8;łyżka=7;USDA 168872
+Płatki kukurydziane;płatki kukurydziane|corn flakes;384;5.9;0.9;85.3;szklanka=30;USDA 174648
+Granola;granola|musli;450;10;17;62;łyżka=10;
+Mąka pszenna;mąka|mąka pszenna;364;10.3;1;73.6;łyżka=12|szklanka=150;USDA 169761
+Mąka pełnoziarnista;mąka pełnoziarnista|mąka razowa;340;13.2;2.5;61.3;łyżka=12;USDA 168893
+Bułka tarta;bułka tarta;360;11;3.5;71;łyżka=10;
+Chleb pszenny;chleb|chleb pszenny|chleb biały|pieczywo;255;8;1.5;51;kromka=35|szt=35;
+Chleb żytni;chleb żytni|chleb razowy|chleb ciemny;225;6;1.5;44;kromka=35|szt=35;
+Chleb pełnoziarnisty;chleb pełnoziarnisty|chleb graham;235;9;2.5;41;kromka=35|szt=35;
+Chleb tostowy;chleb tostowy|tost|tosty;265;8;3.5;49;kromka=25|szt=25;
+Bułka kajzerka;bułka|kajzerka|bułka pszenna;275;9;2;55;szt=60;
+Bułka grahamka;grahamka|bułka grahamka|bułka pełnoziarnista;255;9;2;49;szt=70;
+Bagietka;bagietka;270;9;1.5;55;szt=250;
+Tortilla pszenna;tortilla|tortilla pszenna|wrap;305;8;7;51;szt=62;
+Wafle ryżowe;wafel ryżowy|wafle ryżowe|wafle;387;8.2;2.8;77.3;szt=9;USDA 170250
+Pieczywo chrupkie;pieczywo chrupkie;366;7.9;1.3;65.7;szt=10;USDA 172739
+Pierś z kurczaka (surowa);pierś z kurczaka|kurczak|filet z kurczaka|pierś kurczaka|kurczak pierś|mięso z kurczaka|filet z piersi kurczaka;120;22.5;2.6;0;;USDA 171077
+Udko z kurczaka ze skórą (surowe);udko z kurczaka|udko|udka z kurczaka;214;16.4;16;0.2;;USDA 172378
+Udziec z kurczaka bez skóry (surowy);udziec z kurczaka|mięso z udka|udziec kurczaka;121;19.7;4.1;0;;USDA 173627
+Skrzydełka z kurczaka (surowe);skrzydełka|skrzydełka z kurczaka;191;17.5;12.8;0;;USDA 172390
+Pierś z kurczaka (pieczona);kurczak pieczony|pieczona pierś z kurczaka|kurczak gotowany|gotowana pierś z kurczaka|kurczak z grilla|kurczak grillowany;165;31;3.6;0;;USDA 171477
+Mięso mielone z kurczaka (surowe);kurczak mielony|mielone z kurczaka|mięso mielone z kurczaka;143;17.4;8.1;0;;USDA 171116
+Pierś z indyka (surowa);pierś z indyka|indyk|filet z indyka;114;23.7;1.5;0.1;;USDA 171098
+Mięso mielone z indyka (surowe);mielone z indyka|indyk mielony|mięso mielone z indyka;148;19.7;7.7;0;;USDA 171505
+Wołowina chuda (surowa);wołowina|mięso wołowe;128;22.2;3.7;0;;USDA 173122
+Mięso mielone wołowe (surowe);wołowina mielona|mielone wołowe|mięso mielone wołowe|mielona wołowina;215;18.6;15;0;;USDA 171796
+Stek wołowy (surowy);stek|antrykot|stek wołowy;241;18.7;18.4;0.2;;USDA 173403
+Polędwica wołowa (surowa);polędwica wołowa;143;21.8;6.2;0;;USDA 171768
+Schab (surowy);schab|schab wieprzowy|kotlet schabowy surowy;143;21.4;5.7;0;;USDA 168230
+Szynka wieprzowa (surowe mięso);szynka wieprzowa|mięso z szynki;136;20.5;5.4;0;;USDA 168224
+Polędwiczka wieprzowa (surowa);polędwiczka|polędwiczka wieprzowa|polędwica wieprzowa;109;21;2.2;0;;USDA 168249
+Karkówka (surowa);karkówka;220;17;17;0;;
+Łopatka wieprzowa (surowa);łopatka|łopatka wieprzowa|wieprzowina;236;17.2;18;0;;USDA 167843
+Mięso mielone wieprzowe (surowe);mielone|mielone wieprzowe|mięso mielone|mięso mielone wieprzowe|wieprzowina mielona;263;16.9;21.2;0;;USDA 167902
+Żeberka (surowe);żeberka|żeberka wieprzowe;277;15.5;23.4;0;;USDA 167853
+Boczek (surowy);boczek;518;9.3;53;0;plaster=15;USDA 167812
+Boczek wędzony;boczek wędzony|bekon;393;13.7;37.1;0;plaster=15;USDA 168277
+Pierś z kaczki ze skórą (surowa);kaczka|pierś z kaczki;202;16;15;0;;
+Wątróbka drobiowa (surowa);wątróbka|wątróbka drobiowa|wątróbka z kurczaka;119;16.9;4.8;0.7;;USDA 171060
+Szynka (wędlina);szynka|szynka wędzona|szynka gotowana|wędlina;110;18.5;3.5;1;plaster=15|szt=15;
+Szynka z indyka;szynka z indyka|wędlina z indyka|polędwica z indyka|szynka drobiowa;95;18;2;1.5;plaster=15;
+Szynka parmeńska;szynka parmeńska|prosciutto;250;27;16;0;plaster=12;
+Kabanosy;kabanos|kabanosy;470;25;40;2;szt=25;
+Kiełbasa;kiełbasa|kiełbaska|kiełbasa wieprzowa|kiełbasa śląska;260;15;22;1;szt=100;
+Parówki;parówka|parówki;250;12;21.5;2;szt=45;
+Salami;salami;407;22.6;33.7;1.6;plaster=6;USDA 172938
+Łosoś (surowy);łosoś|filet z łososia|łosoś surowy;208;20.4;13.4;0;;USDA 175167
+Łosoś wędzony;łosoś wędzony|wędzony łosoś;180;22;10;0.5;plaster=20;
+Dorsz (surowy);dorsz|filet z dorsza;82;17.8;0.7;0;;USDA 171955
+Pstrąg (surowy);pstrąg;141;19.9;6.2;0;;USDA 173717
+Mintaj (surowy);mintaj;76;17.2;0.8;0;;USDA 173725
+Makrela wędzona;makrela|makrela wędzona;300;20;24.5;0;;
+Śledź w oleju;śledź|śledź w oleju;300;15;26;1;;
+Tuńczyk w sosie własnym (odsączony);tuńczyk|tuńczyk w sosie własnym|tuńczyk z puszki;116;25.5;0.8;0;puszka=120;USDA 171986
+Tuńczyk w oleju (odsączony);tuńczyk w oleju;198;29.1;8.2;0;puszka=120;USDA 173708
+Krewetki (surowe);krewetki|krewetka;85;20.1;0.5;0;szt=10;USDA 175179
+Jajko;jajko|jajo|jajko kurze|jajko gotowane|jajko na twardo|jajko na miękko;143;12.6;9.5;0.7;szt=55;USDA 171287
+Białko jaja;białko|białko jajka|białko jaja;52;10.9;0.2;0.7;szt=33;USDA 172183
+Żółtko jaja;żółtko|żółtko jajka|żółtko jaja;322;15.9;26.5;3.6;szt=18;USDA 172184
+Mleko 2%;mleko|mleko 2%;50;3.3;2;4.8;szklanka=250|łyżka=15;USDA 171267
+Mleko 3,2%;mleko 3,2%|mleko pełne|mleko tłuste;61;3.1;3.2;4.8;szklanka=250|łyżka=15;USDA 171265
+Mleko 1,5%;mleko 1,5%;46;3.4;1.5;4.8;szklanka=250|łyżka=15;
+Mleko 0,5%;mleko 0,5%|mleko odtłuszczone|mleko chude;38;3.5;0.5;4.9;szklanka=250|łyżka=15;
+Napój migdałowy niesłodzony;mleko migdałowe|napój migdałowy;15;0.4;1;1.1;szklanka=250;USDA 174832
+Napój owsiany;mleko owsiane|napój owsiany;46;0.8;1.5;7;szklanka=250;
+Napój sojowy niesłodzony;mleko sojowe|napój sojowy;33;2.9;1.6;1.2;szklanka=250;USDA 175215
+Jogurt naturalny;jogurt|jogurt naturalny;61;3.5;3.2;4.7;łyżka=20|szklanka=250;USDA 171284
+Jogurt grecki;jogurt grecki|jogurt typu greckiego;121;4;10;4;łyżka=20;
+Skyr naturalny;skyr|skyr naturalny;64;12;0;4;łyżka=20|opakowanie=150|szt=150;
+Kefir;kefir;50;3.4;2;4.7;szklanka=250;
+Maślanka;maślanka;40;3.3;1.1;4.8;szklanka=250;USDA 170874
+Twaróg półtłusty;twaróg|twaróg półtłusty|ser biały|biały ser;133;18;4.7;3.7;plaster=30|kostka=250;
+Twaróg chudy;twaróg chudy|chudy twaróg;99;19.8;0.5;3.5;plaster=30|kostka=250;
+Twaróg tłusty;twaróg tłusty;175;17.7;10;3.5;plaster=30|kostka=250;
+Serek wiejski;serek wiejski;97;11;5;2;opakowanie=200|szt=200|łyżka=20;
+Serek kanapkowy;serek kanapkowy|serek śmietankowy|philadelphia;230;5.5;21;4;łyżka=20;
+Ser żółty gouda;ser|ser żółty|gouda|żółty ser;356;24.9;27.4;2.2;plaster=20;USDA 171241
+Mozzarella;mozzarella;245;18;19;1;kulka=125|plaster=20|szt=125;
+Feta;feta|ser feta;265;14.2;21.5;3.9;kostka=200;USDA 173420
+Parmezan;parmezan;392;35.8;25;3.2;łyżka=8;USDA 170848
+Ser camembert;camembert|ser camembert;300;19.8;24.3;0.5;;USDA 172178
+Halloumi;halloumi;320;22;25.5;2;;
+Śmietana 18%;śmietana|śmietana 18%;185;2.5;18;3.6;łyżka=20;
+Śmietana 12%;śmietana 12%;133;2.7;12;3.9;łyżka=20;
+Śmietanka 30%;śmietanka|śmietanka 30%|śmietana 30%;292;2.2;30.9;3;łyżka=15;USDA 170858
+Masło;masło;717;0.8;81.1;0.1;łyżka=14|łyżeczka=5|kostka=200|plaster=5;USDA 173410
+Masło klarowane;masło klarowane|ghee;900;0;100;0;łyżka=12|łyżeczka=5;USDA 171314
+Margaryna;margaryna;540;0.2;60;0.4;łyżka=14|łyżeczka=5;
+Oliwa z oliwek;oliwa|oliwa z oliwek;884;0;100;0;łyżka=10|łyżeczka=4;USDA 171413
+Olej rzepakowy;olej|olej rzepakowy|olej słonecznikowy;884;0;100;0;łyżka=10|łyżeczka=4;USDA 172336
+Olej kokosowy;olej kokosowy;892;0;99.1;0;łyżka=12|łyżeczka=5;USDA 171412
+Smalec;smalec;902;0;100;0;łyżka=14;USDA 171401
+Ziemniaki (surowe);ziemniak|ziemniaki|kartofle;77;2;0.1;15.4;szt=90;USDA 170026
+Ziemniaki (gotowane);ziemniaki gotowane|gotowane ziemniaki|puree;86;1.7;0.1;18.2;szt=90;USDA 170440
+Bataty (surowe);batat|bataty|słodki ziemniak|słodkie ziemniaki;86;1.6;0.1;17.1;szt=200;USDA 168482
+Frytki;frytki;312;3.4;14.7;37.6;;USDA 170698
+Pomidor;pomidor|pomidory;18;0.9;0.2;2.7;szt=150|plaster=20;USDA 170457
+Pomidorki koktajlowe;pomidorki|pomidorki koktajlowe|pomidory koktajlowe;18;0.9;0.2;2.7;szt=15;USDA 170457
+Pomidory z puszki;pomidory z puszki|pomidory krojone;16;0.8;0.2;1.6;puszka=400|łyżka=15;USDA 170051
+Passata pomidorowa;passata|przecier pomidorowy|passata pomidorowa;38;1.6;0.2;7.1;łyżka=15|szklanka=250;USDA 170460
+Koncentrat pomidorowy;koncentrat pomidorowy|koncentrat;82;4.3;0.5;14.8;łyżka=20|łyżeczka=8;USDA 170459
+Ogórek;ogórek|ogórki|ogórek świeży;15;0.7;0.1;3.1;szt=180;USDA 168409
+Ogórek kiszony;ogórek kiszony|ogórki kiszone;11;0.3;0.2;1.1;szt=60;USDA 169379
+Papryka czerwona;papryka|papryka czerwona|czerwona papryka;26;1;0.3;3.9;szt=200;USDA 170108
+Marchew;marchew|marchewka|marchwi;41;0.9;0.2;6.8;szt=80;USDA 170393
+Cebula;cebula|cebulka;40;1.1;0.1;7.6;szt=100;USDA 170000
+Czosnek;czosnek|czosnku;149;6.4;0.5;31;ząbek=5|szt=40;USDA 169230
+Por;por;61;1.5;0.3;12.4;szt=150;USDA 169246
+Brokuł;brokuł|brokuły;34;2.8;0.4;4;szt=400;USDA 170379
+Kalafior;kalafior;25;1.9;0.3;3;szt=700;USDA 169986
+Cukinia;cukinia;17;1.2;0.3;2.1;szt=300;USDA 169291
+Bakłażan;bakłażan;25;1;0.2;2.9;szt=300;USDA 169228
+Szpinak;szpinak;23;2.9;0.4;1.4;garść=25;USDA 168462
+Sałata;sałata|sałata lodowa|mix sałat;15;1.4;0.1;1.6;garść=25|liść=10;USDA 169249
+Rukola;rukola;25;2.6;0.7;2;garść=20;USDA 169387
+Kapusta biała;kapusta|kapusta biała;25;1.3;0.1;3.3;;USDA 169975
+Kapusta kiszona;kapusta kiszona|kiszona kapusta;19;0.9;0.1;1.4;;USDA 169279
+Kapusta pekińska;kapusta pekińska;16;1.2;0.2;2;;USDA 169979
+Buraki;burak|buraki;43;1.6;0.2;6.8;szt=120;USDA 169145
+Pieczarki;pieczarka|pieczarki;22;3.1;0.3;2.3;szt=20;USDA 169251
+Dynia;dynia;26;1;0.1;6;;USDA 168448
+Szparagi;szparagi|szparag;20;2.2;0.1;1.8;szt=20;USDA 168389
+Fasolka szparagowa;fasolka szparagowa;31;1.8;0.2;4.3;;USDA 169961
+Groszek zielony;groszek|groszek zielony|zielony groszek;81;5.4;0.4;8.7;łyżka=15;USDA 170419
+Kukurydza z puszki;kukurydza|kukurydza z puszki;67;2.3;1.2;12.3;łyżka=15|puszka=280;USDA 169214
+Rzodkiewka;rzodkiewka|rzodkiewki;16;0.7;0.1;1.8;szt=15;USDA 169276
+Seler korzeniowy;seler;42;1.5;0.3;7.4;;USDA 170400
+Pietruszka korzeń;pietruszka|pietruszka korzeń;55;2.3;0.6;12;szt=60;
+Mieszanka warzyw na patelnię;warzywa na patelnię|mieszanka warzyw|warzywa;45;2;0.5;8;;
+Oliwki;oliwki|oliwka;145;1;15.3;0.5;szt=4;USDA 169096
+Fasola czerwona z puszki;fasola|fasola czerwona|fasola z puszki;124;8;1.1;16;puszka=240|łyżka=15;USDA 174285
+Ciecierzyca z puszki;ciecierzyca|ciecierzyca z puszki|cieciorka;139;7;2.8;16.1;puszka=240|łyżka=15;USDA 173800
+Ciecierzyca (sucha);ciecierzyca sucha;378;20.5;6;50.8;;USDA 173756
+Soczewica czerwona (sucha);soczewica|soczewica czerwona|soczewica sucha;358;23.9;2.2;52.3;łyżka=13;USDA 174284
+Hummus;hummus;280;7;22;12;łyżka=20;
+Tofu;tofu|tofu naturalne;125;13;7.5;1.5;kostka=180;
+Jabłko;jabłko|jabłka;52;0.3;0.2;11.4;szt=180;USDA 171688
+Banan;banan|banany;89;1.1;0.3;20.2;szt=120;USDA 173944
+Gruszka;gruszka|gruszki;57;0.4;0.1;12.1;szt=170;USDA 169118
+Pomarańcza;pomarańcza|pomarańcze;47;0.9;0.1;9.4;szt=180;USDA 169097
+Mandarynka;mandarynka|mandarynki;53;0.8;0.3;11.5;szt=70;USDA 169105
+Grejpfrut;grejpfrut;42;0.8;0.1;9.1;szt=300;USDA 174673
+Cytryna;cytryna;29;1.1;0.3;6.5;szt=80;USDA 167746
+Sok z cytryny;sok z cytryny;22;0.3;0.2;6.6;łyżka=15;USDA 167747
+Kiwi;kiwi;61;1.1;0.5;11.7;szt=75;USDA 168153
+Truskawki;truskawka|truskawki;32;0.7;0.3;5.7;szt=12|szklanka=150;USDA 167762
+Maliny;malina|maliny;52;1.2;0.7;5.4;garść=60|szklanka=120;USDA 167755
+Borówki;borówka|borówki|borówki amerykańskie|jagody;57;0.7;0.3;12.1;garść=60|szklanka=150;USDA 171711
+Winogrona;winogrono|winogrona;69;0.7;0.2;17.2;garść=80;USDA 174683
+Śliwka;śliwka|śliwki;46;0.7;0.3;10;szt=50;USDA 169949
+Brzoskwinia;brzoskwinia|brzoskwinie|nektarynka;39;0.9;0.2;8;szt=130;USDA 169928
+Czereśnie;czereśnia|czereśnie|wiśnie;63;1.1;0.2;13.9;garść=70;USDA 171719
+Arbuz;arbuz;30;0.6;0.1;7.1;;USDA 167765
+Melon;melon;34;0.8;0.2;7.3;;USDA 169092
+Ananas;ananas;50;0.5;0.1;11.7;plaster=80;USDA 169124
+Mango;mango;60;0.8;0.4;13.4;szt=250;USDA 169910
+Awokado;awokado;160;2;14.7;1.8;szt=140;USDA 171705
+Rodzynki;rodzynki;299;3.3;0.2;74.8;łyżka=15|garść=30;USDA 168165
+Daktyle suszone;daktyle|daktyl|daktyle suszone;282;2.5;0.4;67;szt=8;USDA 171726
+Żurawina suszona;żurawina|żurawina suszona;308;0.2;1.1;77.5;łyżka=12;USDA 171723
+Orzechy włoskie;orzech włoski|orzechy włoskie|orzechy;654;15.2;65.2;7;garść=30|szt=5;USDA 170187
+Orzechy laskowe;orzech laskowy|orzechy laskowe;628;15;60.8;7;garść=30;USDA 170581
+Orzechy nerkowca;orzechy nerkowca|nerkowce|nerkowiec;553;18.2;43.8;26.9;garść=30;USDA 170162
+Migdały;migdał|migdały;579;21.2;49.9;9.1;garść=30|szt=1.2;USDA 170567
+Orzeszki ziemne;orzeszki ziemne|orzechy ziemne|orzeszki;567;25.8;49.2;7.6;garść=30;USDA 172430
+Masło orzechowe;masło orzechowe|krem orzechowy;598;22.2;51.4;17.3;łyżka=20|łyżeczka=8;USDA 172470
+Pestki dyni;pestki dyni|dynia pestki;559;30.2;49;4.7;łyżka=10;USDA 170556
+Słonecznik łuskany;słonecznik|pestki słonecznika;584;20.8;51.5;11.4;łyżka=10;USDA 170562
+Siemię lniane;siemię lniane|len;534;18.3;42.2;1.6;łyżka=10;USDA 169414
+Nasiona chia;chia|nasiona chia;486;16.5;30.7;7.7;łyżka=10|łyżeczka=4;USDA 170554
+Cukier;cukier|cukru;387;0;0;100;łyżka=13|łyżeczka=5;USDA 169655
+Miód;miód|miodu;304;0.3;0;82.2;łyżka=25|łyżeczka=10;USDA 169640
+Dżem;dżem|konfitura;240;0.4;0.1;59;łyżka=25|łyżeczka=10;
+Krem czekoladowo-orzechowy;nutella|krem czekoladowy;539;6.3;31;57.5;łyżka=20|łyżeczka=10;
+Czekolada mleczna;czekolada|czekolada mleczna;535;7.7;29.7;56;kostka=4|tabliczka=100;USDA 167587
+Czekolada gorzka;czekolada gorzka|gorzka czekolada;598;7.8;42.6;35;kostka=4|tabliczka=100;USDA 170273
+Kakao;kakao;359;19.6;13.7;20.9;łyżka=8|łyżeczka=4;USDA 169593
+Chipsy ziemniaczane;chipsy|czipsy;536;7;34.6;48.1;garść=20;USDA 170649
+Lody;lody|lód;207;3.5;11;22.9;gałka=50;USDA 167575
+Pączek;pączek|pączki;350;6.5;14;49;szt=70;
+Pizza margherita;pizza|pizza margherita;250;11;9;31;kawałek=110;
+Pierogi ruskie;pierogi|pieróg|pierogi ruskie;190;6.5;4.5;31;szt=35;
+Odżywka białkowa WPC;odżywka białkowa|białko serwatkowe|wpc|whey;395;76;7;8;miarka=30|porcja=30|łyżka=10;
+Ketchup;ketchup|keczup;101;1;0.1;27.1;łyżka=17|łyżeczka=6;USDA 168556
+Majonez;majonez;680;1;74.8;0.6;łyżka=20|łyżeczka=8;USDA 171009
+Musztarda;musztarda;110;6;6;7;łyżka=15|łyżeczka=5;
+Sos sojowy;sos sojowy;53;8.1;0.6;4.1;łyżka=15;USDA 174277
+Mleko kokosowe;mleko kokosowe|mleczko kokosowe;197;2;21.3;2.8;puszka=400|łyżka=15;USDA 170173
+Sok pomarańczowy;sok pomarańczowy|sok;45;0.7;0.2;10.2;szklanka=250;USDA 169098
+Sok jabłkowy;sok jabłkowy;46;0.1;0.1;11.1;szklanka=250;USDA 173933
+Cola;cola|coca cola|kola;42;0;0.2;10.4;szklanka=250|puszka=330;USDA 174852
+Piwo jasne;piwo|piwo jasne;43;0.5;0;3.5;puszka=500|butelka=500|szt=500;USDA 168746
+Wino czerwone wytrawne;wino|wino czerwone|wino wytrawne;85;0.1;0;2.6;kieliszek=150;USDA 173190
+Kawa czarna;kawa|kawa czarna|czarna kawa;1;0.1;0;0;szklanka=250|filiżanka=150;USDA 171890

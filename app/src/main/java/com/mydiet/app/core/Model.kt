@@ -16,8 +16,12 @@ data class Product(
     val measures: Map<String, Double> = emptyMap(),
 )
 
-data class Entry(val id: Long, val date: String, val name: String, val grams: Double, val per100: Macros) {
-    val total get() = per100.forGrams(grams)
+data class Entry(
+    val id: Long, val date: String, val name: String, val grams: Double, val per100: Macros,
+    /** Gotowy posiłek bez składników: [per100] to wartości całości, a gramatura jest nieznana. */
+    val direct: Boolean = false,
+) {
+    val total get() = if (direct) per100 else per100.forGrams(grams)
 }
 
 object ProductCsv {
@@ -26,7 +30,7 @@ object ProductCsv {
         .filter { it.isNotEmpty() && !it.startsWith("#") }
         .map { line ->
             val c = line.split(";")
-            require(c.size == 7) { "Zły wiersz: $line" }
+            require(c.size == 8) { "Zły wiersz: $line" }
             Product(
                 name = c[0],
                 aliases = c[1].split("|"),
