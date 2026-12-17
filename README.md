@@ -4,7 +4,7 @@ Prywatny dziennik posiłków na Androida (8.0+). Mówisz „200 g ryżu i 150 g 
 zapisuje to na dany dzień i liczy kcal, białko, tłuszcz i węglowodany.
 
 ## Dodawanie
-- **Głosem:** „OK Google, otwórz Dyktuj posiłek” (druga ikona aplikacji, od razu słucha), mikrofon na widżecie albo w aplikacji.
+- **Głosem:** „OK Google, otwórz Dietomat” (druga ikona aplikacji, od razu słucha), mikrofon na widżecie albo w aplikacji.
 - **Tekstem:** pole na dole ekranu, ta sama składnia.
 - Rozumie gramy, dag, kg, ml, sztuki, łyżki, kromki itp., liczebniki słowne oraz „wczoraj” i „przedwczoraj”.
 - Gotowy posiłek bez składników: „obiad 650 kcal, 40 g białka, 20 g tłuszczu, 60 g węglowodanów” albo formularz pod listą.

@@ -38,7 +38,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="@drawable/widget_mic_bg"
-        android:contentDescription="@string/dictate_name"
+        android:contentDescription="@string/dictate_action"
         android:padding="12dp"
         android:src="@drawable/ic_mic" />
 </LinearLayout>
