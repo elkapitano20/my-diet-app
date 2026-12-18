@@ -62,7 +62,7 @@ private fun label(d: LocalDate): String {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit) {
+fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit, onHealthSync: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var editing by remember { mutableStateOf<Entry?>(null) }
     var addingDirect by rememberSaveable { mutableStateOf(false) }
@@ -92,6 +92,8 @@ fun DiaryScreen(model: DiaryViewModel, onDictate: () -> Unit) {
                         DropdownMenu(menuOpen, { menuOpen = false }) {
                             DropdownMenuItem({ Text("Cel kaloryczny") }, { menuOpen = false; goalForDay = false })
                             DropdownMenuItem({ Text("Zapamiętane produkty") }, { menuOpen = false; showProducts = true })
+                            DropdownMenuItem({ Text("Wysyłaj do Health Connect") }, { menuOpen = false; onHealthSync() },
+                                trailingIcon = { Checkbox(model.healthSync, null) })
                         }
                     }
                 },

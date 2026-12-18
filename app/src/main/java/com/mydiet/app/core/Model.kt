@@ -35,6 +35,8 @@ data class Entry(
     val id: Long, val date: String, val name: String, val grams: Double, val per100: Macros,
     /** Gotowy posiłek bez składników: [per100] to wartości całości, a gramatura jest nieznana. */
     val direct: Boolean = false,
+    /** Chwila dodania (ms od epoki); null we wpisach sprzed jej zapisywania. */
+    val at: Long? = null,
 ) {
     val total get() = if (direct) per100 else per100.forGrams(grams)
 }

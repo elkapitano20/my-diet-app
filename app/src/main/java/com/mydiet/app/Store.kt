@@ -11,7 +11,7 @@ import com.mydiet.app.core.Product
 import com.mydiet.app.core.ProductCsv
 
 /** Cały stan aplikacji, lokalnie w SQLite. Wpis trzyma kopię wartości, więc zmiana produktu nie zmienia historii. */
-class Store private constructor(private val context: Context) : SQLiteOpenHelper(context, "mydiet.db", null, 3) {
+class Store private constructor(private val context: Context) : SQLiteOpenHelper(context, "mydiet.db", null, 4) {
 
     val builtIn: List<Product> by lazy {
         ProductCsv.parse(context.assets.open("products.csv").bufferedReader().use { it.readText() })
@@ -19,11 +19,18 @@ class Store private constructor(private val context: Context) : SQLiteOpenHelper
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE entry(id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, name TEXT NOT NULL, " +
-            "grams REAL NOT NULL, kcal REAL NOT NULL, protein REAL NOT NULL, fat REAL NOT NULL, carbs REAL NOT NULL, direct INTEGER NOT NULL DEFAULT 0)")
+            "grams REAL NOT NULL, kcal REAL NOT NULL, protein REAL NOT NULL, fat REAL NOT NULL, carbs REAL NOT NULL, direct INTEGER NOT NULL DEFAULT 0, " +
+            "at INTEGER)")
         db.execSQL("CREATE INDEX entry_date ON entry(date)")
         db.execSQL("CREATE TABLE product(alias TEXT PRIMARY KEY, name TEXT NOT NULL, kcal REAL NOT NULL, " +
             "protein REAL NOT NULL, fat REAL NOT NULL, carbs REAL NOT NULL, measures TEXT NOT NULL)")
         createGoals(db)
+        createHealthQueue(db)
+    }
+
+    /** Wpisy do wysłania do Health Connect: dodane, zmienione albo usunięte od ostatniej wysyłki. */
+    private fun createHealthQueue(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE health_pending(id INTEGER PRIMARY KEY, stamp INTEGER NOT NULL)")
     }
 
     private fun createGoals(db: SQLiteDatabase) {
@@ -34,33 +41,75 @@ class Store private constructor(private val context: Context) : SQLiteOpenHelper
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE entry ADD COLUMN direct INTEGER NOT NULL DEFAULT 0")
         if (oldVersion < 3) createGoals(db)
+        if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE entry ADD COLUMN at INTEGER")
+            createHealthQueue(db)
+        }
     }
 
     fun entries(date: String): List<Entry> =
         readableDatabase.rawQuery("SELECT * FROM entry WHERE date = ? ORDER BY id", arrayOf(date)).map {
-            Entry(long("id"), str("date"), str("name"), num("grams"), macros(), long("direct") == 1L)
+            entry()
         }
+
+    fun entry(id: Long): Entry? =
+        readableDatabase.rawQuery("SELECT * FROM entry WHERE id = ?", arrayOf("$id")).map { entry() }.firstOrNull()
 
     fun add(date: String, product: Product, grams: Double): Long =
         writableDatabase.insertOrThrow("entry", null, values(product.per100).apply {
-            put("date", date); put("name", product.name); put("grams", grams)
-        })
+            put("date", date); put("name", product.name); put("grams", grams); put("at", System.currentTimeMillis())
+        }).also { queue(listOf(it)) }
 
     /** Gotowy posiłek: [total] to wartości całości. */
     fun addDirect(date: String, name: String, total: Macros): Long =
         writableDatabase.insertOrThrow("entry", null, values(total).apply {
-            put("date", date); put("name", name); put("grams", 0.0); put("direct", 1)
-        })
+            put("date", date); put("name", name); put("grams", 0.0); put("direct", 1); put("at", System.currentTimeMillis())
+        }).also { queue(listOf(it)) }
 
     fun updateDirect(id: Long, name: String, total: Macros) {
         writableDatabase.update("entry", values(total).apply { put("name", name) }, "id = ?", arrayOf("$id"))
+        queue(listOf(id))
     }
 
     fun setGrams(id: Long, grams: Double) {
         writableDatabase.update("entry", ContentValues().apply { put("grams", grams) }, "id = ?", arrayOf("$id"))
+        queue(listOf(id))
     }
 
-    fun delete(ids: List<Long>) = ids.forEach { writableDatabase.delete("entry", "id = ?", arrayOf("$it")) }
+    fun delete(ids: List<Long>) {
+        ids.forEach { writableDatabase.delete("entry", "id = ?", arrayOf("$it")) }
+        queue(ids)
+    }
+
+    private val prefs = context.getSharedPreferences("health", Context.MODE_PRIVATE)
+
+    /** Wysyłanie do Health Connect. Włączenie kolejkuje cały dziennik, wyłączenie czyści kolejkę. */
+    var healthSync: Boolean
+        get() = prefs.getBoolean("sync", false)
+        set(on) {
+            prefs.edit().putBoolean("sync", on).apply()
+            if (on) writableDatabase.execSQL("INSERT OR REPLACE INTO health_pending(id, stamp) SELECT id, ? FROM entry",
+                arrayOf(System.nanoTime()))
+            else writableDatabase.delete("health_pending", null, null)
+        }
+
+    /** Zakolejkowane wpisy: id → znacznik zmiany. */
+    fun healthPending(): Map<Long, Long> =
+        readableDatabase.rawQuery("SELECT id, stamp FROM health_pending", null).map { long("id") to long("stamp") }.toMap()
+
+    /** Zdejmuje z kolejki tylko wpisy, które od [sent] się nie zmieniły. */
+    fun healthSent(sent: Map<Long, Long>) = sent.forEach { (id, stamp) ->
+        writableDatabase.delete("health_pending", "id = ? AND stamp = ?", arrayOf("$id", "$stamp"))
+    }
+
+    private fun queue(ids: List<Long>) {
+        if (!healthSync) return
+        val stamp = System.nanoTime()
+        ids.forEach {
+            writableDatabase.insertWithOnConflict("health_pending", null,
+                ContentValues().apply { put("id", it); put("stamp", stamp) }, SQLiteDatabase.CONFLICT_REPLACE)
+        }
+    }
 
     fun dayGoal(date: String): Double? = goal("SELECT kcal FROM goal_day WHERE date = ?", date)
 
@@ -102,6 +151,8 @@ class Store private constructor(private val context: Context) : SQLiteOpenHelper
     private fun Cursor.str(c: String) = getString(getColumnIndexOrThrow(c))
     private fun Cursor.num(c: String) = getDouble(getColumnIndexOrThrow(c))
     private fun Cursor.long(c: String) = getLong(getColumnIndexOrThrow(c))
+    private fun Cursor.entry() = Entry(long("id"), str("date"), str("name"), num("grams"), macros(), long("direct") == 1L,
+        getColumnIndexOrThrow("at").let { if (isNull(it)) null else getLong(it) })
     private fun Cursor.macros() = Macros(num("kcal"), num("protein"), num("fat"), num("carbs"))
     private fun <T> Cursor.map(f: Cursor.() -> T): List<T> = use { buildList { while (moveToNext()) add(f()) } }
 

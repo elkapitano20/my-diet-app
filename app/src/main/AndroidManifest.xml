@@ -3,6 +3,12 @@
 
     <!-- Tylko do wyszukiwania nieznanych produktów w Open Food Facts. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Wysyłanie posiłków do Health Connect (stamtąd czyta je m.in. Samsung Health). -->
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
 
     <application
         android:icon="@mipmap/ic_launcher"
@@ -30,6 +36,27 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Wyjaśnienie, po co aplikacji zgoda Health Connect: Android 13 i starsze. -->
+        <activity
+            android:name=".HealthPrivacyActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <!-- To samo wyjaśnienie na Androidzie 14 i nowszym. -->
+        <activity-alias
+            android:name=".HealthPermissionsUsage"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".HealthPrivacyActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
 

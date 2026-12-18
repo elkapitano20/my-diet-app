@@ -2,6 +2,7 @@ package com.mydiet.app
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import androidx.activity.ComponentActivity
@@ -9,6 +10,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
@@ -20,10 +25,15 @@ class MainActivity : ComponentActivity() {
             ?.let(model::addSpoken)
     }
 
+    private val healthPermissions = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+        if (it.containsAll(HealthSync.permissions)) model.switchHealthSync(true)
+        else model.notice = Notice("Bez zgody na zapis odżywiania nie da się wysyłać posiłków do Health Connect.")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { MyDietTheme { DiaryScreen(model, onDictate = ::dictate) } }
+        setContent { MyDietTheme { DiaryScreen(model, onDictate = ::dictate, onHealthSync = ::toggleHealthSync) } }
         if (savedInstanceState == null) handle(intent)
     }
 
@@ -43,6 +53,23 @@ class MainActivity : ComponentActivity() {
         if (intent.component?.className == DICTATE_ALIAS && !fromRecents) {
             model.show(LocalDate.now())
             dictate()
+        }
+    }
+
+    private fun toggleHealthSync() {
+        if (model.healthSync) return model.switchHealthSync(false)
+        when (HealthSync.status(this)) {
+            HealthConnectClient.SDK_AVAILABLE -> lifecycleScope.launch {
+                if (HealthSync.granted(this@MainActivity)) model.switchHealthSync(true)
+                else healthPermissions.launch(HealthSync.permissions)
+            }
+            HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
+                    "market://details?id=${HealthSync.PROVIDER}&url=healthconnect%3A%2F%2Fonboarding")))
+            } catch (_: ActivityNotFoundException) {
+                model.notice = Notice("Zainstaluj lub zaktualizuj Health Connect ze Sklepu Play.")
+            }
+            else -> model.notice = Notice("Health Connect nie działa na tym telefonie.")
         }
     }
 

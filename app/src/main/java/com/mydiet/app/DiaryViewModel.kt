@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.mydiet.app.core.Entry
 import com.mydiet.app.core.Macros
 import com.mydiet.app.core.MealParser
@@ -12,6 +13,7 @@ import com.mydiet.app.core.Product
 import com.mydiet.app.core.ProductMatcher
 import com.mydiet.app.core.Resolved
 import com.mydiet.app.core.resolve
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.math.roundToLong
 
@@ -34,6 +36,7 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
     var custom: List<Product> by mutableStateOf(store.customProducts()); private set
     var goal: Goal? by mutableStateOf(null); private set
     var notice: Notice? by mutableStateOf(null)
+    var healthSync: Boolean by mutableStateOf(store.healthSync); private set
 
     private var followsToday = true
     private var nextQuestion = 0L
@@ -47,7 +50,10 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Aplikacja otwarta wczoraj i wznowiona dziś ma pokazywać dzisiejszy dzień. */
-    fun onResume() { if (followsToday) show(LocalDate.now()) }
+    fun onResume() {
+        if (followsToday) show(LocalDate.now())
+        sync()
+    }
 
     /** [alternatives]: warianty rozpoznanej mowy, od najbardziej prawdopodobnego. */
     fun addSpoken(alternatives: List<String>) {
@@ -88,6 +94,7 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
         if (added.isNotEmpty()) notice = Notice("Dodano: " + names.joinToString(", "), added)
         show(day)
         TodayWidget.refresh(getApplication())
+        sync()
     }
 
     fun addDirect(name: String, total: Macros, remark: String = "") {
@@ -133,7 +140,26 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
     fun setDayGoal(kcal: Double) { store.setDayGoal(date.toString(), kcal); reload() }
     fun clearDayGoal() { store.clearDayGoal(date.toString()); reload() }
 
-    private fun changed() { reload(); TodayWidget.refresh(getApplication()) }
+    /** Włączenie wysyła cały dziennik; wyłączenie zostawia w Health Connect to, co już tam trafiło. */
+    fun switchHealthSync(on: Boolean) {
+        store.healthSync = on
+        healthSync = on
+        notice = Notice(if (on) "Posiłki będą wysyłane do Health Connect" else "Wysyłanie do Health Connect wyłączone")
+        sync()
+    }
+
+    private fun sync() {
+        if (!store.healthSync) return
+        viewModelScope.launch {
+            if (HealthSync.flush(getApplication()) == HealthSync.Outcome.NO_PERMISSION && store.healthSync) {
+                store.healthSync = false
+                healthSync = false
+                notice = Notice("Health Connect nie ma zgody na zapis posiłków. Włącz wysyłanie ponownie w menu.")
+            }
+        }
+    }
+
+    private fun changed() { reload(); TodayWidget.refresh(getApplication()); sync() }
     private fun reload() {
         val day = date.toString()
         entries = store.entries(day)

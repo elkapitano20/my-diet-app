@@ -59,6 +59,16 @@ Nie zgaduje, tylko pyta. Możesz wybrać podobny z listy, nacisnąć **Szukaj w 
 - **Cel na jeden dzień:** dotknij zielonego podsumowania i wybierz „Tylko ten dzień”.
 - **Widżet:** przytrzymaj ekran główny → Widżety → My Diet. Pokazuje dzisiejszą sumę i ma mikrofon.
 
+### Samsung Health i Health Connect
+Posiłki mogą trafiać do Health Connect, a stamtąd do Samsung Health i innych aplikacji.
+1. W My Diet: menu → **Wysyłaj do Health Connect** i zgoda na zapis odżywiania. Za pierwszym razem idzie cały dziennik.
+2. W Samsung Health: *Ustawienia → Health Connect* – włącz synchronizację i pozwól Samsung Health czytać odżywianie.
+
+Każdy wpis to osobna pozycja z kaloriami, białkiem, tłuszczem i węglowodanami (bez błonnika, jak w aplikacji). Pora
+posiłku wynika z godziny dodania; wpis dodany na inny dzień, np. „wczoraj…”, trafia na 12:00. Zmiana i usunięcie wpisu
+w My Diet zmienia go też w Health Connect. Gdy nie ma połączenia z Health Connect, zmiany czekają do następnego
+otwarcia aplikacji. Wyłączenie wysyłania zostawia w Health Connect to, co już tam trafiło.
+
 ### Warto wiedzieć
 - Wartości są orientacyjne. Większość wbudowanych produktów pochodzi z tabel USDA, reszta (m.in. pieczywo, wędliny, twaróg)
   to wartości typowe. Przy produktach ze sklepu najpewniejsza jest etykieta.
@@ -70,5 +80,6 @@ Nie zgaduje, tylko pyta. Możesz wybrać podobny z listy, nacisnąć **Szukaj w 
 ## Dla programistów
 - `core/` – rozumienie wypowiedzi, dopasowanie odmienionych nazw i przeliczenia (czysty Kotlin, testy w `CoreTest`)
 - `assets/products.csv` – baza produktów na 100 g; numer USDA FoodData Central w ostatniej kolumnie, puste = wartość typowa
-- `Store` – SQLite w telefonie
+- `Store` – SQLite w telefonie; tabela `health_pending` to kolejka zmian do wysłania
+- `HealthSync` – zapis do Health Connect (`NutritionRecord`, `clientRecordId` = `entry-<id>`)
 - Testy: `./gradlew testDebugUnitTest`
