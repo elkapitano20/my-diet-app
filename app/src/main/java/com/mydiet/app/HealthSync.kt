@@ -1,6 +1,7 @@
 package com.mydiet.app
 
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.MealType
@@ -40,42 +41,63 @@ object HealthSync {
         if (!store.healthSync) return Outcome.DONE
         val pending = store.healthPending()
         if (pending.isEmpty()) return Outcome.DONE
-        if (status(context) != HealthConnectClient.SDK_AVAILABLE) return Outcome.FAILED
+        if (status(context) != HealthConnectClient.SDK_AVAILABLE) {
+            Log.w(TAG, "Health Connect niedostępny: status ${status(context)}")
+            return Outcome.FAILED
+        }
         val client = HealthConnectClient.getOrCreate(context)
         val zone = ZoneId.systemDefault()
         val version = System.currentTimeMillis()
+        val now = Instant.now()
         val entries = pending.keys.map { it to store.entry(it) }
+        // Rekord, którego Health Connect nie przyjmie (np. wpis na jutro), czeka w kolejce i nie blokuje reszty.
+        val held = mutableSetOf<Long>()
+        val records = entries.mapNotNull { it.second }.mapNotNull { e ->
+            try {
+                record(e, zone, version, now)
+            } catch (ex: IllegalArgumentException) {
+                Log.i(TAG, "Wpis ${e.id} z ${e.date} czeka: ${ex.message}")
+                held += e.id
+                null
+            }
+        }
         try {
             if (!granted(context)) return Outcome.NO_PERMISSION
-            entries.mapNotNull { it.second }.chunked(500).forEach { chunk ->
-                client.insertRecords(chunk.map { record(it, zone, version) })
-            }
+            records.chunked(500).forEach { client.insertRecords(it) }
             val gone = entries.filter { it.second == null }.map { clientId(it.first) }
             if (gone.isNotEmpty()) client.deleteRecords(NutritionRecord::class, emptyList(), gone)
-        } catch (_: SecurityException) {
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Brak zgody na zapis", e)
             return Outcome.NO_PERMISSION
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w(TAG, "Wysyłka ${pending.size} wpisów nie powiodła się", e)
             return Outcome.FAILED
         }
-        store.healthSent(pending)
+        store.healthSent(pending - held)
         return Outcome.DONE
     }
 
+    private const val TAG = "HealthSync"
+
     private fun clientId(id: Long) = "entry-$id"
 
-    private fun record(e: Entry, zone: ZoneId, version: Long): NutritionRecord {
+    /** Rzuca IllegalArgumentException, gdy wypada w przyszłości: Health Connect takich rekordów nie przyjmuje. */
+    private fun record(e: Entry, zone: ZoneId, version: Long, now: Instant): NutritionRecord {
         val day = LocalDate.parse(e.date)
-        // Godzina dodania, jeśli wpis dodano tego dnia, którego dotyczy; wpisy na inny dzień trafiają na południe.
-        val start = e.at?.let(Instant::ofEpochMilli)?.takeIf { it.atZone(zone).toLocalDate() == day }
-            ?: day.atTime(12, 0).atZone(zone).toInstant()
+        val noon = day.atTime(12, 0).atZone(zone).toInstant()
+        // Godzina dodania, jeśli wpis dodano tego dnia, którego dotyczy. Pozostałe trafiają na południe,
+        // a dzisiejsze bez godziny najpóźniej na teraz.
+        val end = e.at?.let(Instant::ofEpochMilli)?.takeIf { it.atZone(zone).toLocalDate() == day }
+            ?: if (day == LocalDate.now(zone)) minOf(noon, now) else noon
+        val start = end.minusSeconds(60)
         val offset = zone.rules.getOffset(start)
         val t = e.total
         return NutritionRecord(
             startTime = start, startZoneOffset = offset,
-            endTime = start.plusSeconds(60), endZoneOffset = offset,
+            endTime = end, endZoneOffset = offset,
             metadata = Metadata.manualEntry(clientRecordId = clientId(e.id), clientRecordVersion = version),
             name = if (e.direct) e.name else "${e.name} ${e.grams.whole()} g",
-            mealType = mealType(start.atZone(zone).toLocalTime()),
+            mealType = mealType(end.atZone(zone).toLocalTime()),
             energy = Energy.kilocalories(t.kcal),
             protein = Mass.grams(t.protein),
             totalFat = Mass.grams(t.fat),
